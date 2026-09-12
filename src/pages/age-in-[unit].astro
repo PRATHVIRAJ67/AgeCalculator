@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import Card from '../components/Card.astro';
 import Button from '../components/Button.astro';
+import FAQ from '../components/FAQ.astro';
+import RelatedCalculators from '../components/RelatedCalculators.astro';
 
 export function getStaticPaths() {
   return [
@@ -16,40 +18,246 @@ export function getStaticPaths() {
 
 const { unit } = Astro.params;
 
-const titleMap: Record<string, string> = {
-  days: 'Age in Days',
-  weeks: 'Age in Weeks',
-  months: 'Age in Months',
-  hours: 'Age in Hours',
-  minutes: 'Age in Minutes',
-  seconds: 'Age in Seconds'
+interface UnitInfo {
+  title: string;
+  subtitle: string;
+  metaDescription: string;
+  formula: string;
+  formulaExplanation: string;
+  milestones: { milestone: string; value: string; note: string }[];
+  faqs: { q: string; a: string }[];
+}
+
+const unitData: Record<string, UnitInfo> = {
+  days: {
+    title: 'Age in Days',
+    subtitle: 'Find out exactly how many full calendar days you have been alive on Earth.',
+    metaDescription: 'Calculate your exact age in days from your date of birth. Discover your 10,000-day milestone, leap year calculations, and lifetime day statistics.',
+    formula: 'Total Days = (Full Years × 365) + Total Leap Days (Feb 29) + Remainder Calendar Days',
+    formulaExplanation: 'The Gregorian calendar contains 365 days in standard years and 366 days in leap years (every year divisible by 4, except century years not divisible by 400). Rather than approximating by multiplying years by 365.25, our calculation scans the exact calendar interval between your birth date and the current date to account for every leap day you have lived through.',
+    milestones: [
+      { milestone: '1 Year', value: '365 or 366 Days', note: 'Includes 366 days if your first year spanned a leap day' },
+      { milestone: '10 Years', value: '3,652 or 3,653 Days', note: 'Accounts for 2 or 3 leap years depending on birth year' },
+      { milestone: '18 Years (Adulthood)', value: '~6,574 Days', note: 'Standard legal milestone of adulthood in most countries' },
+      { milestone: '10,000 Days', value: '27 Years, 137 Days', note: 'A popular modern celebration reached in your late twenties' },
+      { milestone: '20,000 Days', value: '54 Years, 274 Days', note: 'Over half a century of lived days' },
+      { milestone: '25,000 Days', value: '68 Years, 163 Days', note: 'A remarkable quarter-century milestone in days' }
+    ],
+    faqs: [
+      {
+        q: 'How does the calculator account for leap years?',
+        a: 'The algorithm evaluates each year between your date of birth and the target date. If February 29 falls within your lived timeline, an extra day is dynamically added to your total day count for complete astronomical accuracy.'
+      },
+      {
+        q: 'What is the 10,000 days milestone?',
+        a: 'The 10,000 days milestone occurs when someone is approximately 27 years, 4 months, and 17 days old. Many people celebrate this unique milestone as an alternative to annual birthdays.'
+      },
+      {
+        q: 'Can I calculate how many days are left until a future event?',
+        a: 'Yes, you can use our Date Difference calculator or Birthday Countdown tool to compute the exact number of days remaining until any future date.'
+      }
+    ]
+  },
+  weeks: {
+    title: 'Age in Weeks',
+    subtitle: 'Track your lifetime in weeks, from pregnancy milestones to life-in-weeks calendars.',
+    metaDescription: 'Calculate your exact age in weeks and remainder days. Track developmental timelines, habit milestones, and your life in weeks.',
+    formula: 'Total Weeks = ⌊Total Lifetime Days ÷ 7⌋ with Remainder Days = Total Lifetime Days mod 7',
+    formulaExplanation: 'A week consists of exactly 7 days, making it one of the few calendar units unaffected by differing month lengths, leap years, or timezone shifts. Visualizing your life in weeks has become popular through life-calendar posters, illustrating that a standard human lifespan encompasses roughly 4,000 weeks.',
+    milestones: [
+      { milestone: '1 Year', value: '52 Weeks & 1 Day', note: '52 weeks and 2 days in a leap year' },
+      { milestone: '500 Weeks', value: '9 Years & 31 Weeks', note: 'Mid-childhood milestone' },
+      { milestone: '1,000 Weeks', value: '19 Years & 8 Weeks', note: 'Celebrated right around your 19th birthday' },
+      { milestone: '2,000 Weeks', value: '38 Years & 16 Weeks', note: 'Prime mid-career milestone' },
+      { milestone: '3,000 Weeks', value: '57 Years & 24 Weeks', note: 'Approaching senior career and retirement milestones' },
+      { milestone: '4,000 Weeks', value: '76 Years & 36 Weeks', note: 'Roughly matches the global average life expectancy' }
+    ],
+    faqs: [
+      {
+        q: 'Why is tracking age in weeks so popular?',
+        a: 'Weeks provide a digestible scale of human life. Popularized by productivity authors and life-grid posters, measuring time in weeks helps people reflect on long-term priorities and habits.'
+      },
+      {
+        q: 'How many weeks are in an average lifetime?',
+        a: 'Based on average life expectancy in developed nations (around 78 to 82 years), an average person lives approximately 4,100 to 4,300 weeks.'
+      },
+      {
+        q: 'How are remainder days displayed?',
+        a: 'Since 365 days is not evenly divisible by 7 (52 weeks + 1 day), we provide both the total elapsed weeks and the exact remaining days (e.g., 1,250 weeks and 4 days).'
+      }
+    ]
+  },
+  months: {
+    title: 'Age in Months',
+    subtitle: 'Determine your age in full calendar months and days for developmental and medical milestones.',
+    metaDescription: 'Calculate your exact age in full months and remainder days. Ideal for baby and toddler milestones, medical timelines, and contractual intervals.',
+    formula: 'Total Months = (Elapsed Calendar Years × 12) + Completed Months + Remainder Days',
+    formulaExplanation: 'Because calendar months vary from 28 to 31 days, calculating age in months requires exact day-matching rather than dividing days by 30. Our algorithm steps through the calendar month-by-month, checking whether the birth day of the month has occurred before incrementing.',
+    milestones: [
+      { milestone: '6 Months', value: 'Half-Birthday', note: 'Key milestone for infant growth and early nutrition' },
+      { milestone: '12 Months (1 Year)', value: '12 Months', note: 'Transition from infancy to toddlerhood' },
+      { milestone: '24 Months (2 Years)', value: '24 Months', note: 'Commonly tracked by pediatricians for speech and motor skills' },
+      { milestone: '100 Months', value: '8 Years & 4 Months', note: 'Elementary school milestone' },
+      { milestone: '250 Months', value: '20 Years & 10 Months', note: 'Early adulthood transition' },
+      { milestone: '600 Months', value: '50 Years', note: 'Golden half-century milestone' }
+    ],
+    faqs: [
+      {
+        q: 'Why is calculating age in months more complex than days?',
+        a: 'Months have varying lengths (28, 29, 30, or 31 days). A proper calculation follows the Gregorian calendar dates rather than an approximate 30-day average.'
+      },
+      {
+        q: 'Until what age is it customary to count age in months?',
+        a: 'In pediatric medicine, age is customarily tracked in months until age 2 (24 months) or occasionally age 3 (36 months), after which annual years and half-years become standard.'
+      },
+      {
+        q: 'How is a February 29 birth date handled in months?',
+        a: 'In non-leap years, monthly milestones for leap-day babies are customarily aligned to February 28 or March 1 depending on legal jurisdiction.'
+      }
+    ]
+  },
+  hours: {
+    title: 'Age in Hours',
+    subtitle: 'Discover exactly how many hours have passed since the moment you were born.',
+    metaDescription: 'Calculate exactly how many hours you have been alive since birth. Explore sleep time, waking hours, and lifetime milestones.',
+    formula: 'Total Hours = Total Lifetime Calendar Days × 24',
+    formulaExplanation: 'Every full calendar day consists of 24 solar hours. By multiplying your exact lifetime days (including every leap year) by 24, we calculate your total lived hours. A person averaging 8 hours of sleep per night will spend roughly one-third of these hours resting.',
+    milestones: [
+      { milestone: '1 Year', value: '8,760 or 8,784 Hours', note: '8,760 hours in a standard year; 8,784 hours in a leap year' },
+      { milestone: '50,000 Hours', value: '5.7 Years', note: 'Reached during early childhood' },
+      { milestone: '100,000 Hours', value: '11.4 Years', note: 'Surpassed around middle school age' },
+      { milestone: '250,000 Hours', value: '28.5 Years', note: 'Quarter-million hours alive milestone' },
+      { milestone: '500,000 Hours', value: '57.0 Years', note: 'Half a million hours alive milestone' },
+      { milestone: '750,000 Hours', value: '85.6 Years', note: 'Three-quarters of a million hours milestone' }
+    ],
+    faqs: [
+      {
+        q: 'How many hours of my life have I spent sleeping?',
+        a: 'Assuming an average of 8 hours of sleep per night, you spend roughly 33.3% of your lifetime hours asleep. For someone who has lived 250,000 hours, about 83,300 hours were spent sleeping.'
+      },
+      {
+        q: 'Does daylight saving time affect lifetime hours?',
+        a: 'Daylight saving adjustments shift the clock forward and backward by one hour each year, balancing out annually and maintaining alignment with standard solar days.'
+      },
+      {
+        q: 'How many hours are in an average calendar year?',
+        a: 'A standard non-leap year contains 8,760 hours, while a leap year contains 8,784 hours. Over a standard 4-year cycle, the average is 8,766 hours per year.'
+      }
+    ]
+  },
+  minutes: {
+    title: 'Age in Minutes',
+    subtitle: 'See your lifetime measured in millions of elapsed minutes.',
+    metaDescription: 'Calculate your exact age in minutes from your birth date. Discover how many million minutes you have lived and track lifetime heartbeats.',
+    formula: 'Total Minutes = Total Lifetime Days × 1,440 (24 hours × 60 minutes)',
+    formulaExplanation: 'With 1,440 minutes in each solar day, your lifetime minutes increase rapidly. The famous song from the musical RENT asks how to measure a year, concluding with 525,600 minutes—which represents exactly 365 days times 1,440 minutes per day.',
+    milestones: [
+      { milestone: '1 Year (Standard)', value: '525,600 Minutes', note: '527,040 minutes in a leap year' },
+      { milestone: '1 Million Minutes', value: '1 Year, 329 Days', note: 'Reached before a toddler turns two years old' },
+      { milestone: '5 Million Minutes', value: '9 Years & 187 Days', note: 'Reached during late elementary school' },
+      { milestone: '10 Million Minutes', value: '19 Years & 9 Days', note: 'Celebrated around your 19th birthday' },
+      { milestone: '25 Million Minutes', value: '47 Years & 200 Days', note: 'A silver milestone in minute counting' },
+      { milestone: '40 Million Minutes', value: '76 Years & 36 Days', note: 'A full lifetime in minutes' }
+    ],
+    faqs: [
+      {
+        q: 'How many heartbeats happen in one million minutes?',
+        a: 'At a typical resting heart rate of 72 to 80 beats per minute, your heart will beat approximately 72 million to 80 million times every million minutes.'
+      },
+      {
+        q: 'Why is 525,600 minutes significant?',
+        a: '525,600 minutes (365 × 24 × 60) was immortalized by the song "Seasons of Love" from the Broadway musical RENT as the poetic measurement of one regular year.'
+      },
+      {
+        q: 'How accurate is the minute conversion?',
+        a: 'The calculation is based on full solar days elapsed between your birth date and the selected target date, multiplying total days by 1,440.'
+      }
+    ]
+  },
+  seconds: {
+    title: 'Age in Seconds',
+    subtitle: 'Calculate the astronomical number of seconds you have been alive on Earth.',
+    metaDescription: 'Calculate your exact age in seconds. Find out when you turn 1 billion seconds old and track your lifetime passage in real time.',
+    formula: 'Total Seconds = Total Lifetime Days × 86,400 (24 × 60 × 60)',
+    formulaExplanation: 'With 86,400 seconds in every single day, counting your age in seconds produces impressive figures. One billion seconds is a celebrated milestone that typically occurs when a person reaches approximately 31 years, 8 months, and 8 days old.',
+    milestones: [
+      { milestone: '1 Day', value: '86,400 Seconds', note: 'Every single day adds 86,400 seconds to your life' },
+      { milestone: '1 Year', value: '31,536,000 Seconds', note: '31,622,400 seconds in a leap year' },
+      { milestone: '100 Million Seconds', value: '3 Years & 62 Days', note: 'Surpassed in early childhood' },
+      { milestone: '500 Million Seconds', value: '15 Years & 310 Days', note: 'Reached during high school years' },
+      { milestone: '1 Billion Seconds', value: '31 Years, 251 Days', note: 'The famous gigasecond milestone celebrated globally' },
+      { milestone: '2 Billion Seconds', value: '63 Years, 137 Days', note: 'A golden milestone reached in your early sixties' }
+    ],
+    faqs: [
+      {
+        q: 'When do people turn 1 billion seconds old?',
+        a: 'A person reaches their 1 billion seconds milestone (one gigasecond) at approximately 31 years, 8 months, and 8 days old, factoring in the 7 or 8 leap days experienced during that period.'
+      },
+      {
+        q: 'What is a "gigasecond"?',
+        a: 'A gigasecond is scientific notation for one billion seconds (10^9 seconds). Science and technology enthusiasts often celebrate their gigasecond anniversary as a fun milestone.'
+      },
+      {
+        q: 'Does this calculator factor in leap seconds?',
+        a: 'Leap seconds are minor 1-second scientific adjustments that total fewer than 30 seconds over the past half-century, so calendar measurements follow standard 86,400-second solar days.'
+      }
+    ]
+  }
 };
 
-const displayTitle = titleMap[unit as string] || 'Age Conversion';
+const currentData = unitData[unit as string] || unitData.days;
+const displayTitle = currentData.title;
 
 const seoSchema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": `${displayTitle} Calculator`,
-  "url": `https://example.com/age-in-${unit}`,
-  "description": `Calculate your exact ${displayTitle.toLowerCase()} from your date of birth.`,
+  "url": `https://ageandtimecalculator.com/age-in-${unit}/`,
+  "description": currentData.metaDescription,
   "applicationCategory": "CalculatorApplication"
 };
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": currentData.faqs.map((faq) => ({
+    "@type": "Question",
+    "name": faq.q,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": faq.a
+    }
+  }))
+};
+
+const allUnits = [
+  { slug: 'days', label: 'Age in Days', icon: '☀️' },
+  { slug: 'weeks', label: 'Age in Weeks', icon: '📅' },
+  { slug: 'months', label: 'Age in Months', icon: '🌙' },
+  { slug: 'hours', label: 'Age in Hours', icon: '⏱️' },
+  { slug: 'minutes', label: 'Age in Minutes', icon: '⏳' },
+  { slug: 'seconds', label: 'Age in Seconds', icon: '⚡' }
+];
+
+const siblingUnits = allUnits.filter((u) => u.slug !== unit);
 ---
 
-<Layout title={`${displayTitle} Calculator | Exact Calculation`} description={`Calculate your exact ${displayTitle.toLowerCase()}. Enter your birth date to find out exactly how many ${unit} you have been alive.`} schema={seoSchema}>
-  
-  <div class="container mx-auto px-4 py-16 max-w-4xl">
-    <div class="text-center mb-12">
+<Layout
+  title={`${displayTitle} Calculator | Exact Calculation`}
+  description={currentData.metaDescription}
+  schema={[seoSchema, faqSchema]}
+>
+  <div class="container mx-auto px-4 py-12 md:py-16 max-w-4xl">
+    <div class="text-center mb-10">
       <h1 class="text-4xl md:text-5xl font-heading font-bold mb-4 tracking-tight">
         {displayTitle} <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Calculator</span>
       </h1>
       <p class="text-lg text-foreground/80 max-w-2xl mx-auto">
-        Find out exactly how many {unit} you have been alive since your date of birth.
+        {currentData.subtitle}
       </p>
     </div>
 
-    <Card padding="lg" class="max-w-xl mx-auto shadow-2xl border-black/15 dark:border-white/20 relative overflow-hidden mb-16">
+    <Card padding="lg" class="max-w-xl mx-auto shadow-2xl border-black/15 dark:border-white/20 relative overflow-hidden mb-12">
       <form id={`calc-form-${unit}`} class="space-y-6 relative z-10" data-unit={unit}>
         <div class="space-y-2">
           <label for="dob" class="block text-sm font-medium text-foreground/80">Date of Birth</label>
@@ -64,8 +272,8 @@ const seoSchema = {
       </form>
     </Card>
 
-    <div id="unit-results" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <Card padding="lg" class="text-center bg-primary/10 border-primary/20">
+    <div id="unit-results" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-700 mb-16">
+      <Card padding="lg" class="text-center bg-primary/10 border-primary/20 max-w-xl mx-auto">
         <h2 class="text-xl font-medium text-foreground/80 mb-2">You have lived a total of</h2>
         <div class="flex flex-wrap justify-center items-baseline gap-2 font-mono font-bold">
           <span id="result-value" class="text-5xl md:text-7xl text-primary tabular-nums">0</span>
@@ -74,8 +282,73 @@ const seoSchema = {
       </Card>
     </div>
 
-    
+    <!-- How the Calculation Works & Formula Section -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2 flex items-center gap-2">
+          <span class="text-primary">📐</span> Calculation Formula
+        </h2>
+        <div class="p-3 rounded-xl bg-black/4 dark:bg-white/5 font-mono text-sm mb-3 border border-black/5 dark:border-white/10 text-foreground/90 break-words">
+          {currentData.formula}
+        </div>
+        <p class="text-sm text-foreground/70 leading-relaxed">
+          {currentData.formulaExplanation}
+        </p>
+      </Card>
+
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2 flex items-center gap-2">
+          <span class="text-secondary">💡</span> Notable {displayTitle} Milestones
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-black/10 dark:border-white/10 text-foreground/60 font-medium">
+                <th class="py-2 pr-3">Age</th>
+                <th class="py-2 pr-3">Equivalent</th>
+                <th class="py-2">Context</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/5 dark:divide-white/5">
+              {currentData.milestones.slice(0, 4).map((m) => (
+                <tr>
+                  <td class="py-2 pr-3 font-semibold text-foreground/90 whitespace-nowrap">{m.milestone}</td>
+                  <td class="py-2 pr-3 font-mono text-primary whitespace-nowrap">{m.value}</td>
+                  <td class="py-2 text-foreground/60 text-xs">{m.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+
+    <!-- Frequently Asked Questions -->
+    <div class="mb-16">
+      <FAQ items={currentData.faqs} title={`${displayTitle} FAQs`} description={`Common questions about measuring lifetime in ${unit}.`} />
+    </div>
+
+    <!-- Sibling Unit Conversions -->
+    <section class="mb-16">
+      <div class="text-center mb-6">
+        <h2 class="text-xl font-heading font-bold mb-1">Explore Other Age Units</h2>
+        <p class="text-xs sm:text-sm text-foreground/60">Convert your lifetime into other chronological measurements.</p>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        {siblingUnits.map((s) => (
+          <a
+            href={`/age-in-${s.slug}`}
+            class="p-3 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span class="text-lg block mb-1">{s.icon}</span>
+            <span class="text-xs font-semibold text-foreground/80 group-hover:text-primary transition-colors block">{s.label}</span>
+          </a>
+        ))}
+      </div>
+    </section>
   </div>
+
+  <RelatedCalculators current={`/age-in-${unit}`} />
 </Layout>
 
 <script>

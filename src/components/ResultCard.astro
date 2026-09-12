@@ -26,29 +26,47 @@ import Card from './Card.astro';
   <Card padding="lg">
     <h3 class="text-sm font-semibold uppercase tracking-wider text-foreground/50 mb-4">Your age is also equal to</h3>
     <ul class="divide-y divide-black/10 dark:divide-white/10 font-mono">
-      <li class="flex items-baseline gap-2 py-2.5">
-        <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
-        <span class="text-lg font-semibold tabular-nums"><span id="res-total-months">0</span> months <span id="res-months-rem-days">0</span> days</span>
+      <li class="flex items-center justify-between py-2.5">
+        <div class="flex items-baseline gap-2">
+          <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
+          <span class="text-lg font-semibold tabular-nums"><span id="res-total-months">0</span> months <span id="res-months-rem-days">0</span> days</span>
+        </div>
+        <a href="/age-in-months" class="text-xs font-sans text-primary/80 hover:text-primary hover:underline transition-colors shrink-0">In Months &rarr;</a>
       </li>
-      <li class="flex items-baseline gap-2 py-2.5">
-        <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
-        <span class="text-lg font-semibold tabular-nums"><span id="res-total-weeks">0</span> weeks <span id="res-weeks-rem-days">0</span> days</span>
+      <li class="flex items-center justify-between py-2.5">
+        <div class="flex items-baseline gap-2">
+          <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
+          <span class="text-lg font-semibold tabular-nums"><span id="res-total-weeks">0</span> weeks <span id="res-weeks-rem-days">0</span> days</span>
+        </div>
+        <a href="/age-in-weeks" class="text-xs font-sans text-primary/80 hover:text-primary hover:underline transition-colors shrink-0">In Weeks &rarr;</a>
       </li>
-      <li class="flex items-baseline gap-2 py-2.5">
-        <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
-        <span class="text-lg font-semibold tabular-nums"><span id="res-total-days">0</span> days</span>
+      <li class="flex items-center justify-between py-2.5">
+        <div class="flex items-baseline gap-2">
+          <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
+          <span class="text-lg font-semibold tabular-nums"><span id="res-total-days">0</span> days</span>
+        </div>
+        <a href="/age-in-days" class="text-xs font-sans text-primary/80 hover:text-primary hover:underline transition-colors shrink-0">In Days &rarr;</a>
       </li>
-      <li class="flex items-baseline gap-2 py-2.5">
-        <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
-        <span class="text-lg font-semibold tabular-nums"><span id="res-total-hours">0</span> hours</span>
+      <li class="flex items-center justify-between py-2.5">
+        <div class="flex items-baseline gap-2">
+          <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
+          <span class="text-lg font-semibold tabular-nums"><span id="res-total-hours">0</span> hours</span>
+        </div>
+        <a href="/age-in-hours" class="text-xs font-sans text-primary/80 hover:text-primary hover:underline transition-colors shrink-0">In Hours &rarr;</a>
       </li>
-      <li class="flex items-baseline gap-2 py-2.5">
-        <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
-        <span class="text-lg font-semibold tabular-nums"><span id="res-total-minutes">0</span> minutes</span>
+      <li class="flex items-center justify-between py-2.5">
+        <div class="flex items-baseline gap-2">
+          <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
+          <span class="text-lg font-semibold tabular-nums"><span id="res-total-minutes">0</span> minutes</span>
+        </div>
+        <a href="/age-in-minutes" class="text-xs font-sans text-primary/80 hover:text-primary hover:underline transition-colors shrink-0">In Minutes &rarr;</a>
       </li>
-      <li class="flex items-baseline gap-2 py-2.5">
-        <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
-        <span class="text-lg font-semibold tabular-nums"><span id="res-total-seconds">0</span> seconds</span>
+      <li class="flex items-center justify-between py-2.5">
+        <div class="flex items-baseline gap-2">
+          <span class="text-foreground/40 text-sm w-8 shrink-0">or</span>
+          <span class="text-lg font-semibold tabular-nums"><span id="res-total-seconds">0</span> seconds</span>
+        </div>
+        <a href="/age-in-seconds" class="text-xs font-sans text-primary/80 hover:text-primary hover:underline transition-colors shrink-0">In Seconds &rarr;</a>
       </li>
     </ul>
   </Card>

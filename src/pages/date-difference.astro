@@ -2,19 +2,45 @@
 import Layout from '../layouts/Layout.astro';
 import Card from '../components/Card.astro';
 import Button from '../components/Button.astro';
+import FAQ from '../components/FAQ.astro';
 import RelatedCalculators from '../components/RelatedCalculators.astro';
 
 const seoSchema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Date Calculator",
-  "url": "https://example.com/date-difference",
+  "url": "https://ageandtimecalculator.com/date-difference/",
   "description": "Calculate the exact number of days, weeks, months, years, hours, and seconds between any two dates.",
   "applicationCategory": "CalculatorApplication"
 };
+
+const faqs = [
+  {
+    q: "How does the date calculator handle months of varying lengths?",
+    a: "The calculator steps month-by-month through the calendar, correctly accounting for 28, 29, 30, or 31-day months as well as leap years, providing true chronological precision rather than a simple 30-day average."
+  },
+  {
+    q: "What does 'Include End Day' mean?",
+    a: "By default, duration calculations count the time between two points (exclusive of the final calendar day). Checking 'Include End Day' adds one full day (+24 hours), which is standard practice for vacation planning and legal notice periods."
+  }
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": { "@type": "Answer", "text": f.a }
+  }))
+};
 ---
 
-<Layout title="Date Calculator | Exact Days, Weeks & Months Between Dates" description="Calculate the exact difference between two dates and times. Find out how many months, weeks, days, hours, and seconds apart two specific moments are." schema={seoSchema}>
+<Layout
+  title="Date Calculator | Exact Days, Weeks & Months Between Dates"
+  description="Calculate the exact difference between two dates and times. Find out how many months, weeks, days, hours, and seconds apart two specific moments are."
+  schema={[seoSchema, faqSchema]}
+>
 
   <div class="container mx-auto px-4 py-16 max-w-4xl">
     <div class="text-center mb-12">
@@ -93,7 +119,9 @@ const seoSchema = {
       </Card>
     </div>
 
-    
+    <div class="mt-16 mb-8">
+      <FAQ items={faqs} title="Date Calculation FAQs" description="Helpful answers about chronological date math and intervals." />
+    </div>
   </div>
 
   <RelatedCalculators current="/date-difference" />

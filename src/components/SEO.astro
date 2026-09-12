@@ -7,7 +7,7 @@ interface Props {
   canonicalUrl?: string;
   type?: 'website' | 'article';
   image?: string;
-  schema?: Record<string, any>;
+  schema?: Record<string, any> | Record<string, any>[];
 }
 
 const {
@@ -29,7 +29,24 @@ const defaultSchema = {
   "operatingSystem": "All"
 };
 
-const finalSchema = schema || defaultSchema;
+let finalSchema: Record<string, any>;
+
+if (Array.isArray(schema)) {
+  finalSchema = {
+    "@context": "https://schema.org",
+    "@graph": schema.map((item) => {
+      if (item && typeof item === 'object') {
+        const { "@context": _, ...rest } = item;
+        return rest;
+      }
+      return item;
+    })
+  };
+} else if (schema) {
+  finalSchema = schema;
+} else {
+  finalSchema = defaultSchema;
+}
 ---
 
 <!-- Primary Meta Tags -->

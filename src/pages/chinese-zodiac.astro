@@ -2,38 +2,64 @@
 import Layout from '../layouts/Layout.astro';
 import Card from '../components/Card.astro';
 import Button from '../components/Button.astro';
+import FAQ from '../components/FAQ.astro';
+import RelatedCalculators from '../components/RelatedCalculators.astro';
 
 const seoSchema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Chinese Zodiac Sign Calculator",
-  "url": "https://example.com/chinese-zodiac",
+  "url": "https://ageandtimecalculator.com/chinese-zodiac/",
   "description": "Calculate your Chinese Zodiac animal based on your birth year.",
   "applicationCategory": "CalculatorApplication"
 };
+
+const faqs = [
+  {
+    q: "How is the Chinese zodiac animal determined?",
+    a: "The Chinese zodiac (Shengxiao) is based on a repeating 12-year cycle, where each year is represented by a specific animal: Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Goat, Monkey, Rooster, Dog, and Pig."
+  },
+  {
+    q: "What if I was born in January or February?",
+    a: "Because the traditional Chinese calendar is lunisolar, the Chinese New Year falls between January 21 and February 20. If your birthday is in early January or February before Chinese New Year, your zodiac sign belongs to the previous year's animal."
+  }
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": { "@type": "Answer", "text": f.a }
+  }))
+};
 ---
 
-<Layout title="Chinese Zodiac Calculator | Find Your Animal Sign" description="Discover your Chinese Zodiac animal. Enter your birth year to find out if you are a Dragon, Tiger, Rat, or another sign in Chinese astrology." schema={seoSchema}>
-  
-  <div class="container mx-auto px-4 py-16 max-w-4xl">
-    <div class="text-center mb-12">
+<Layout
+  title="Chinese Zodiac Calculator | Find Your Animal Sign & Element"
+  description="Discover your Chinese Zodiac animal sign based on your birth year. Learn about the 12 animals, traits, and lunar calendar cycles."
+  schema={[seoSchema, faqSchema]}
+>
+  <div class="container mx-auto px-4 py-12 md:py-16 max-w-4xl">
+    <div class="text-center mb-10">
       <h1 class="text-4xl md:text-5xl font-heading font-bold mb-4 tracking-tight">
         Chinese Zodiac <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Calculator</span>
       </h1>
       <p class="text-lg text-foreground/80 max-w-2xl mx-auto">
-        Discover your Chinese Zodiac animal based on your birth year.
+        Discover your Chinese Zodiac animal sign based on the 12-year lunar astrological cycle.
       </p>
     </div>
 
-    <Card padding="lg" class="max-w-xl mx-auto shadow-2xl border-black/15 dark:border-white/20 relative overflow-hidden mb-16">
+    <Card padding="lg" class="max-w-xl mx-auto shadow-2xl border-black/15 dark:border-white/20 relative overflow-hidden mb-12">
       <form id="czodiac-form" class="space-y-6 relative z-10">
         <div class="space-y-2">
           <label for="year" class="block text-sm font-medium text-foreground/80">Birth Year</label>
           <input 
             type="number" 
             id="year" 
-            min="1900"
-            max="2100"
+            min="1900" 
+            max="2100" 
             required 
             class="w-full h-11 px-4 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
           />
@@ -42,13 +68,65 @@ const seoSchema = {
       </form>
     </Card>
 
-    <div id="czodiac-results" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div id="czodiac-results" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-700 mb-16">
       <Card padding="lg" class="text-center bg-gradient-to-b from-red-900/40 to-black border-red-500/30 max-w-xl mx-auto">
         <h2 class="text-sm font-semibold uppercase tracking-wider text-red-200/80 mb-1">Your Chinese Zodiac Animal Is</h2>
         <div id="cz-sign" class="text-5xl md:text-7xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-yellow-500 mt-4">Dragon</div>
       </Card>
     </div>
+
+    <!-- The 12 Animals Guide -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2">The 12 Animal Signs</h2>
+        <p class="text-sm text-foreground/70 leading-relaxed mb-3">
+          Legend tells of the Great Race called by the Jade Emperor to decide the order of the zodiac animals. Each animal represents distinct personality traits:
+        </p>
+        <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm text-foreground/75">
+          <div>🐭 Rat: Clever, versatile</div>
+          <div>🐮 Ox: Strong, determined</div>
+          <div>🐯 Tiger: Brave, confident</div>
+          <div>🐰 Rabbit: Gentle, elegant</div>
+          <div>🐲 Dragon: Charismatic, lucky</div>
+          <div>🐍 Snake: Wise, enigmatic</div>
+          <div>🐴 Horse: Energetic, free</div>
+          <div>🐑 Goat: Calm, compassionate</div>
+          <div>🐵 Monkey: Sharp, curious</div>
+          <div>🐔 Rooster: Observant, hardworking</div>
+          <div>🐶 Dog: Loyal, honest</div>
+          <div>🐷 Pig: Generous, sincere</div>
+        </div>
+      </Card>
+
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2">Recent Zodiac Years</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-black/10 dark:border-white/10 text-foreground/60 font-medium">
+                <th class="py-2 pr-3">Animal</th>
+                <th class="py-2">Recent Birth Years</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/5 dark:divide-white/5">
+              <tr><td class="py-2 font-semibold">Dragon</td><td class="py-2 text-foreground/70 font-mono">1988, 2000, 2012, 2024</td></tr>
+              <tr><td class="py-2 font-semibold">Snake</td><td class="py-2 text-foreground/70 font-mono">1989, 2001, 2013, 2025</td></tr>
+              <tr><td class="py-2 font-semibold">Horse</td><td class="py-2 text-foreground/70 font-mono">1990, 2002, 2014, 2026</td></tr>
+              <tr><td class="py-2 font-semibold">Goat</td><td class="py-2 text-foreground/70 font-mono">1991, 2003, 2015, 2027</td></tr>
+              <tr><td class="py-2 font-semibold">Monkey</td><td class="py-2 text-foreground/70 font-mono">1992, 2004, 2016, 2028</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+
+    <!-- FAQs -->
+    <div class="mb-16">
+      <FAQ items={faqs} title="Chinese Zodiac FAQs" description="Common questions regarding the lunisolar calendar and zodiac animal signs." />
+    </div>
   </div>
+
+  <RelatedCalculators current="/chinese-zodiac" />
 </Layout>
 
 <script>

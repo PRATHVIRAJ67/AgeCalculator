@@ -2,19 +2,45 @@
 import Layout from '../layouts/Layout.astro';
 import Card from '../components/Card.astro';
 import Button from '../components/Button.astro';
+import FAQ from '../components/FAQ.astro';
 import RelatedCalculators from '../components/RelatedCalculators.astro';
 
 const seoSchema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Time Calculator",
-  "url": "https://example.com/time-calculator",
+  "url": "https://ageandtimecalculator.com/time-calculator/",
   "description": "Add or subtract days, hours, minutes, and seconds easily with our Time Calculator.",
   "applicationCategory": "CalculatorApplication"
 };
+
+const faqs = [
+  {
+    q: "How does the time calculator handle unit carries and conversions?",
+    a: "The calculator converts all inputs into total equivalent seconds, performs the selected mathematical operation (addition or subtraction), and then redistributes the seconds using standard sexagesimal (base-60) and 24-hour solar rules."
+  },
+  {
+    q: "What are common uses for this time calculator?",
+    a: "Common use cases include summing work shift hours for payroll, calculating flight layovers and itineraries, timing audio/video playlists, and tracking athletic split times."
+  }
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": { "@type": "Answer", "text": f.a }
+  }))
+};
 ---
 
-<Layout title="Time Calculator | Add & Subtract Days, Hours, Minutes, Seconds" description="Easily add or subtract time in days, hours, minutes, and seconds. Perfect for payroll, flight durations, or calculating the exact length of a playlist." schema={seoSchema}>
+<Layout
+  title="Time Calculator | Add & Subtract Days, Hours, Minutes, Seconds"
+  description="Easily add or subtract time in days, hours, minutes, and seconds. Perfect for payroll, flight durations, or calculating the exact length of a playlist."
+  schema={[seoSchema, faqSchema]}
+>
 
   <div class="container mx-auto px-4 py-16 max-w-4xl">
     <div class="text-center mb-12">
@@ -116,7 +142,9 @@ const seoSchema = {
       </Card>
     </div>
 
-    
+    <div class="mt-16 mb-8">
+      <FAQ items={faqs} title="Time Calculator FAQs" description="Common questions about adding and subtracting time units." />
+    </div>
   </div>
 
   <RelatedCalculators current="/time-calculator" />

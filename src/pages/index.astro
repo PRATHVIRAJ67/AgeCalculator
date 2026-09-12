@@ -9,10 +9,10 @@ import FAQ from "../components/FAQ.astro";
 const seoSchema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "Exact Age Calculator",
+  name: "Age & Time Calculator Suite",
   url: "https://ageandtimecalculator.com/",
   description:
-    "Calculate your exact age in years, months, weeks, days, hours, minutes, and seconds.",
+    "Calculate your exact age, explore date differences, convert time zones, and discover chronological milestones.",
   applicationCategory: "CalculatorApplication",
   operatingSystem: "All",
   offers: {
@@ -99,9 +99,9 @@ const faqSchema = {
 ---
 
 <Layout
-  title="Exact Age Calculator | Calculate Age in Days, Hours & Seconds"
-  description="Use our highly accurate age calculator to find your exact age in years, months, weeks, days, hours, minutes, and seconds. Free online chronological age tool."
-  schema={seoSchema}
+  title="Age & Time Calculator | Precision Date, Time & Milestone Suite"
+  description="Calculate your exact age, explore date differences, convert time zones, and find fun birthday milestones with our suite of accurate chronological tools."
+  schema={[seoSchema, faqSchema]}
 >
   <div class="container mx-auto px-4 py-12 md:py-20 lg:py-24">
     <div class="text-center mb-12">
@@ -138,6 +138,42 @@ const faqSchema = {
       <ResultCard />
     </div>
   </div>
+
+  <!-- Age by Unit Navigation Grid -->
+  <section class="container mx-auto px-4 py-6 max-w-4xl">
+    <div class="text-center mb-6">
+      <h2 class="text-2xl font-heading font-bold mb-2">Age by Specific Time Unit</h2>
+      <p class="text-sm text-foreground/60 max-w-xl mx-auto">
+        Explore your lifetime expressed purely in single units, or use our dedicated <a href="/age-calculator" class="text-primary hover:underline font-medium">Chronological Age Calculator</a>.
+      </p>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+      <a href="/age-in-days" class="group p-3 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="block text-xl mb-1">☀️</span>
+        <span class="text-xs font-semibold text-foreground/90 block group-hover:text-primary transition-colors">Age in Days</span>
+      </a>
+      <a href="/age-in-weeks" class="group p-3 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="block text-xl mb-1">📅</span>
+        <span class="text-xs font-semibold text-foreground/90 block group-hover:text-primary transition-colors">Age in Weeks</span>
+      </a>
+      <a href="/age-in-months" class="group p-3 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="block text-xl mb-1">🌙</span>
+        <span class="text-xs font-semibold text-foreground/90 block group-hover:text-primary transition-colors">Age in Months</span>
+      </a>
+      <a href="/age-in-hours" class="group p-3 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="block text-xl mb-1">⏱️</span>
+        <span class="text-xs font-semibold text-foreground/90 block group-hover:text-primary transition-colors">Age in Hours</span>
+      </a>
+      <a href="/age-in-minutes" class="group p-3 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="block text-xl mb-1">⏳</span>
+        <span class="text-xs font-semibold text-foreground/90 block group-hover:text-primary transition-colors">Age in Minutes</span>
+      </a>
+      <a href="/age-in-seconds" class="group p-3 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="block text-xl mb-1">⚡</span>
+        <span class="text-xs font-semibold text-foreground/90 block group-hover:text-primary transition-colors">Age in Seconds</span>
+      </a>
+    </div>
+  </section>
 
   <RelatedCalculators current="/" />
 
@@ -229,7 +265,4 @@ const faqSchema = {
 
     <FAQ items={faqs} description="Everything you need to know about our comprehensive suite of tools." />
   </div>
-
-  <!-- Inject FAQ Schema into the page -->
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 </Layout>

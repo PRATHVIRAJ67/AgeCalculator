@@ -2,18 +2,45 @@
 import Layout from '../layouts/Layout.astro';
 import Card from '../components/Card.astro';
 import Button from '../components/Button.astro';
+import FAQ from '../components/FAQ.astro';
+import RelatedCalculators from '../components/RelatedCalculators.astro';
 
 const seoSchema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Time Zone Converter",
-  "url": "https://example.com/time-zone-converter",
+  "url": "https://ageandtimecalculator.com/time-zone-converter/",
   "description": "Convert times instantly between UTC, IST, EST, PST, and global time zones.",
   "applicationCategory": "CalculatorApplication"
 };
+
+const faqs = [
+  {
+    q: "How does daylight saving time affect timezone conversion?",
+    a: "Many regions observe Daylight Saving Time (DST) by advancing clocks forward one hour in spring and back one hour in autumn. Our converter evaluates the exact calendar date selected to ensure daylight saving rules for that specific date are correctly factored in."
+  },
+  {
+    q: "What is the difference between UTC and GMT?",
+    a: "UTC (Coordinated Universal Time) is the global high-precision atomic time standard used across aviation and computing. GMT (Greenwich Mean Time) is a time zone based on solar time at the Prime Meridian (0° longitude). For most practical scheduling purposes, UTC and GMT share the exact same current time."
+  }
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": { "@type": "Answer", "text": f.a }
+  }))
+};
 ---
 
-<Layout title="Time Zone Converter | UTC to IST to All Global Zones" description="Instantly convert times between global time zones including UTC, IST, EST, PST, GMT, and more. Perfect for scheduling international meetings." schema={seoSchema}>
+<Layout
+  title="Time Zone Converter | Convert Global Time Across Zones"
+  description="Instantly convert times between global time zones including UTC, IST, EST, PST, GMT, and more. Perfect for scheduling international meetings."
+  schema={[seoSchema, faqSchema]}
+>
   
   <div class="container mx-auto px-4 py-16 max-w-4xl">
     <div class="text-center mb-12">
@@ -73,8 +100,50 @@ const seoSchema = {
       </form>
     </Card>
 
-    
+    <!-- Reference Table & Guide -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2">Major Global Offsets</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-black/10 dark:border-white/10 text-foreground/60 font-medium">
+                <th class="py-2 pr-3">Zone</th>
+                <th class="py-2 pr-3">Standard Offset</th>
+                <th class="py-2">Major Hub</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/5 dark:divide-white/5">
+              <tr><td class="py-2 font-semibold">UTC / GMT</td><td class="py-2 font-mono text-primary">UTC+0</td><td class="py-2 text-foreground/60">London</td></tr>
+              <tr><td class="py-2 font-semibold">EST / EDT</td><td class="py-2 font-mono text-primary">UTC-5 / -4</td><td class="py-2 text-foreground/60">New York</td></tr>
+              <tr><td class="py-2 font-semibold">CST / CDT</td><td class="py-2 font-mono text-primary">UTC-6 / -5</td><td class="py-2 text-foreground/60">Chicago</td></tr>
+              <tr><td class="py-2 font-semibold">PST / PDT</td><td class="py-2 font-mono text-primary">UTC-8 / -7</td><td class="py-2 text-foreground/60">Los Angeles</td></tr>
+              <tr><td class="py-2 font-semibold">IST</td><td class="py-2 font-mono text-primary">UTC+5:30</td><td class="py-2 text-foreground/60">Mumbai, New Delhi</td></tr>
+              <tr><td class="py-2 font-semibold">JST</td><td class="py-2 font-mono text-primary">UTC+9</td><td class="py-2 text-foreground/60">Tokyo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2">Tips for Global Scheduling</h2>
+        <p class="text-sm text-foreground/70 leading-relaxed mb-3">
+          When coordinating across international borders:
+        </p>
+        <ul class="text-sm text-foreground/75 space-y-2 list-disc list-inside">
+          <li>Always verify whether your counterpart's jurisdiction observes daylight saving time.</li>
+          <li>Note half-hour offsets like India Standard Time (UTC+5:30) and Australian Central Time (UTC+9:30).</li>
+          <li>Crossing the International Date Line (UTC±12) can shift your meeting into yesterday or tomorrow.</li>
+        </ul>
+      </Card>
+    </div>
+
+    <div class="mb-16">
+      <FAQ items={faqs} title="Time Zone FAQs" description="Common questions about converting time across international boundaries." />
+    </div>
   </div>
+
+  <RelatedCalculators current="/time-zone-converter" />
 </Layout>
 
 <script>

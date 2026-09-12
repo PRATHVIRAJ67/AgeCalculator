@@ -2,30 +2,56 @@
 import Layout from '../layouts/Layout.astro';
 import Card from '../components/Card.astro';
 import Button from '../components/Button.astro';
+import FAQ from '../components/FAQ.astro';
+import RelatedCalculators from '../components/RelatedCalculators.astro';
 
 const seoSchema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Western Zodiac Sign Calculator",
-  "url": "https://example.com/western-zodiac",
+  "url": "https://ageandtimecalculator.com/western-zodiac/",
   "description": "Find your true Western Astrological Zodiac sign, element, and symbol based on your exact birth date.",
   "applicationCategory": "CalculatorApplication"
 };
+
+const faqs = [
+  {
+    q: "How are Western zodiac signs determined?",
+    a: "Western astrological signs are determined by the sun's position along the ecliptic path across the 12 celestial constellations at the moment of your birth."
+  },
+  {
+    q: "What is a 'cusp' birthday?",
+    a: "Being born on the cusp means your birthday falls within a couple of days of the transition between two zodiac signs. Because the sun changes signs at a specific hour each year, checking exact dates helps clarify your primary sun sign."
+  }
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": { "@type": "Answer", "text": f.a }
+  }))
+};
 ---
 
-<Layout title="Western Zodiac Calculator | Find Your Astrological Sign" description="Calculate your Western Zodiac sign. Enter your birthday to instantly discover your star sign, symbol, and astrological element (Fire, Earth, Air, Water)." schema={seoSchema}>
-  
-  <div class="container mx-auto px-4 py-16 max-w-4xl">
-    <div class="text-center mb-12">
+<Layout
+  title="Western Zodiac Calculator | Find Your Sun Sign & Element"
+  description="Calculate your Western Zodiac star sign and element. Enter your birthday to find your astrological symbol, dates, and elemental group."
+  schema={[seoSchema, faqSchema]}
+>
+  <div class="container mx-auto px-4 py-12 md:py-16 max-w-4xl">
+    <div class="text-center mb-10">
       <h1 class="text-4xl md:text-5xl font-heading font-bold mb-4 tracking-tight">
-        Zodiac Sign <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Calculator</span>
+        Western Zodiac <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Calculator</span>
       </h1>
       <p class="text-lg text-foreground/80 max-w-2xl mx-auto">
-        Discover your true Western Astrological star sign, element, and symbol.
+        Discover your Western astrological sun sign, celestial symbol, and astrological element.
       </p>
     </div>
 
-    <Card padding="lg" class="max-w-xl mx-auto shadow-2xl border-black/15 dark:border-white/20 relative overflow-hidden mb-16">
+    <Card padding="lg" class="max-w-xl mx-auto shadow-2xl border-black/15 dark:border-white/20 relative overflow-hidden mb-12">
       <form id="zodiac-form" class="space-y-6 relative z-10">
         <div class="space-y-2">
           <label for="dob" class="block text-sm font-medium text-foreground/80">Date of Birth</label>
@@ -40,7 +66,7 @@ const seoSchema = {
       </form>
     </Card>
 
-    <div id="zodiac-results" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div id="zodiac-results" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-700 mb-16">
       <Card padding="lg" class="text-center bg-gradient-to-b from-primary/20 to-secondary/20 border-black/15 dark:border-white/20 max-w-xl mx-auto">
         <div id="z-symbol" class="text-7xl md:text-8xl mb-4 drop-shadow-lg">✨</div>
         <h2 class="text-sm font-semibold uppercase tracking-wider text-foreground/60 mb-1">Your Star Sign Is</h2>
@@ -53,8 +79,51 @@ const seoSchema = {
       </Card>
     </div>
 
-    
+    <!-- The 4 Elements & Dates Guide -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2">The Four Astrological Elements</h2>
+        <p class="text-sm text-foreground/70 leading-relaxed mb-3">
+          The twelve zodiac signs are grouped into four fundamental triplicities:
+        </p>
+        <ul class="text-sm text-foreground/75 space-y-2">
+          <li><strong>🔥 Fire Signs:</strong> Aries, Leo, Sagittarius (Passionate, dynamic, spontaneous).</li>
+          <li><strong>🌍 Earth Signs:</strong> Taurus, Virgo, Capricorn (Grounded, practical, loyal).</li>
+          <li><strong>💨 Air Signs:</strong> Gemini, Libra, Aquarius (Intellectual, social, communicative).</li>
+          <li><strong>💧 Water Signs:</strong> Cancer, Scorpio, Pisces (Intuitive, emotional, empathetic).</li>
+        </ul>
+      </Card>
+
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2">Zodiac Calendar Ranges</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-black/10 dark:border-white/10 text-foreground/60 font-medium">
+                <th class="py-2 pr-3">Sign</th>
+                <th class="py-2 pr-3">Dates</th>
+                <th class="py-2">Element</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/5 dark:divide-white/5">
+              <tr><td class="py-2 font-semibold">Aries ♈</td><td class="py-2 text-foreground/70">Mar 21 – Apr 19</td><td class="py-2 text-primary">Fire</td></tr>
+              <tr><td class="py-2 font-semibold">Taurus ♉</td><td class="py-2 text-foreground/70">Apr 20 – May 20</td><td class="py-2 text-primary">Earth</td></tr>
+              <tr><td class="py-2 font-semibold">Gemini ♊</td><td class="py-2 text-foreground/70">May 21 – Jun 20</td><td class="py-2 text-primary">Air</td></tr>
+              <tr><td class="py-2 font-semibold">Cancer ♋</td><td class="py-2 text-foreground/70">Jun 21 – Jul 22</td><td class="py-2 text-primary">Water</td></tr>
+              <tr><td class="py-2 font-semibold">Leo ♌</td><td class="py-2 text-foreground/70">Jul 23 – Aug 22</td><td class="py-2 text-primary">Fire</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+
+    <!-- FAQs -->
+    <div class="mb-16">
+      <FAQ items={faqs} title="Zodiac FAQs" description="Frequently asked questions about astrology and sun signs." />
+    </div>
   </div>
+
+  <RelatedCalculators current="/western-zodiac" />
 </Layout>
 
 <script>
