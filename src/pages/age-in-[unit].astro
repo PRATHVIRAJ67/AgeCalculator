@@ -40,7 +40,7 @@ const unitData: Record<string, UnitInfo> = {
       { milestone: '10 Years', value: '3,652 or 3,653 Days', note: 'Accounts for 2 or 3 leap years depending on birth year' },
       { milestone: '18 Years (Adulthood)', value: '~6,574 Days', note: 'Standard legal milestone of adulthood in most countries' },
       { milestone: '10,000 Days', value: '27 Years, 137 Days', note: 'A popular modern celebration reached in your late twenties' },
-      { milestone: '20,000 Days', value: '54 Years, 274 Days', note: 'Over half a century of lived days' },
+      { milestone: '20,000 Days', value: '54 Years, 277 Days', note: 'Over half a century of lived days' },
       { milestone: '25,000 Days', value: '68 Years, 163 Days', note: 'A remarkable quarter-century milestone in days' }
     ],
     faqs: [
@@ -68,9 +68,9 @@ const unitData: Record<string, UnitInfo> = {
       { milestone: '1 Year', value: '52 Weeks & 1 Day', note: '52 weeks and 2 days in a leap year' },
       { milestone: '500 Weeks', value: '9 Years & 31 Weeks', note: 'Mid-childhood milestone' },
       { milestone: '1,000 Weeks', value: '19 Years & 8 Weeks', note: 'Celebrated right around your 19th birthday' },
-      { milestone: '2,000 Weeks', value: '38 Years & 16 Weeks', note: 'Prime mid-career milestone' },
-      { milestone: '3,000 Weeks', value: '57 Years & 24 Weeks', note: 'Approaching senior career and retirement milestones' },
-      { milestone: '4,000 Weeks', value: '76 Years & 36 Weeks', note: 'Roughly matches the global average life expectancy' }
+      { milestone: '2,000 Weeks', value: '38 Years & 17 Weeks', note: 'Prime mid-career milestone' },
+      { milestone: '3,000 Weeks', value: '57 Years & 26 Weeks', note: 'Approaching senior career and retirement milestones' },
+      { milestone: '4,000 Weeks', value: '76 Years & 35 Weeks', note: 'Roughly matches the global average life expectancy' }
     ],
     faqs: [
       {
@@ -154,10 +154,10 @@ const unitData: Record<string, UnitInfo> = {
     milestones: [
       { milestone: '1 Year (Standard)', value: '525,600 Minutes', note: '527,040 minutes in a leap year' },
       { milestone: '1 Million Minutes', value: '1 Year, 329 Days', note: 'Reached before a toddler turns two years old' },
-      { milestone: '5 Million Minutes', value: '9 Years & 187 Days', note: 'Reached during late elementary school' },
-      { milestone: '10 Million Minutes', value: '19 Years & 9 Days', note: 'Celebrated around your 19th birthday' },
-      { milestone: '25 Million Minutes', value: '47 Years & 200 Days', note: 'A silver milestone in minute counting' },
-      { milestone: '40 Million Minutes', value: '76 Years & 36 Days', note: 'A full lifetime in minutes' }
+      { milestone: '5 Million Minutes', value: '9 Years & 185 Days', note: 'Reached during late elementary school' },
+      { milestone: '10 Million Minutes', value: '19 Years & 5 Days', note: 'Celebrated around your 19th birthday' },
+      { milestone: '25 Million Minutes', value: '47 Years & 195 Days', note: 'A silver milestone in minute counting' },
+      { milestone: '40 Million Minutes', value: '76 Years & 19 Days', note: 'A full lifetime in minutes' }
     ],
     faqs: [
       {
@@ -208,6 +208,94 @@ const unitData: Record<string, UnitInfo> = {
 const currentData = unitData[unit as string] || unitData.days;
 const displayTitle = currentData.title;
 
+// Page-specific extras so each unit page has its own search intent and content.
+interface UnitExtras {
+  seoTitle: string;
+  question: string;
+  intro: string;
+  extraFaqs: { q: string; a: string }[];
+}
+
+const unitExtras: Record<string, UnitExtras> = {
+  days: {
+    seoTitle: 'Age in Days Calculator | How Many Days Old Am I?',
+    question: 'How many days old am I?',
+    intro: 'Counting your age in days is the most precise everyday way to measure a lifetime. It is also how people find their 10,000th day, a popular alternative birthday in their late twenties.',
+    extraFaqs: [
+      { q: 'How many days old am I if I am 18?', a: 'An 18-year-old has lived about 6,574 or 6,575 days, depending on whether 4 or 5 leap days fall between their birth date and their 18th birthday.' },
+      { q: 'How do I calculate my age in days by hand?', a: 'Multiply your age in completed years by 365, add one day for every 29 February you have lived through, then add the days since your last birthday.' },
+    ],
+  },
+  weeks: {
+    seoTitle: 'Age in Weeks Calculator | How Many Weeks Old Am I?',
+    question: 'How many weeks old am I?',
+    intro: 'Weeks are the unit behind "life in weeks" posters and the book Four Thousand Weeks. They are also how parents track a baby\'s first months and how pregnancies are dated.',
+    extraFaqs: [
+      { q: 'How many weeks old is a 1-year-old?', a: 'A 1-year-old has lived 52 weeks and 1 day, or 52 weeks and 2 days if the year included 29 February.' },
+      { q: 'How many weeks are in 18 years?', a: '18 years is about 939 weeks, which is roughly 6,574 days divided by 7.' },
+    ],
+  },
+  months: {
+    seoTitle: 'Age in Months Calculator | How Many Months Old Am I?',
+    question: 'How many months old am I?',
+    intro: 'Age in months is the standard way to describe babies and toddlers, and it is used for vaccination schedules, growth charts and developmental check-ups.',
+    extraFaqs: [
+      { q: 'How many months old is an 18-month-old baby in years?', a: 'An 18-month-old is 1 year and 6 months old. Doctors usually keep using months until a child turns 2 (24 months).' },
+      { q: 'How many months old am I if I am 25?', a: 'A 25-year-old is at least 300 months old: 25 × 12 = 300, plus any full months since the last birthday.' },
+    ],
+  },
+  hours: {
+    seoTitle: 'Age in Hours Calculator | How Many Hours Have I Been Alive?',
+    question: 'How many hours have I been alive?',
+    intro: 'Measuring age in hours shows how quickly time adds up. Every year adds 8,760 hours, and about a third of them are spent asleep.',
+    extraFaqs: [
+      { q: 'How many hours have I been alive if I am 20?', a: 'A 20-year-old has been alive about 175,320 hours (7,305 days × 24), depending on the number of leap days.' },
+      { q: 'At what age do you reach 100,000 hours?', a: 'You turn 100,000 hours old at about 11 years and 5 months.' },
+    ],
+  },
+  minutes: {
+    seoTitle: 'Age in Minutes Calculator | How Many Minutes Have I Been Alive?',
+    question: 'How many minutes have I been alive?',
+    intro: 'A single year contains 525,600 minutes, so most adults have lived more than 10 million minutes. This calculator gives you the exact figure.',
+    extraFaqs: [
+      { q: 'How many minutes old am I if I am 30?', a: 'A 30-year-old has lived about 15.78 million minutes (10,957 days × 1,440).' },
+      { q: 'When do you turn 10 million minutes old?', a: 'You reach 10 million minutes at about 19 years and 5 days old.' },
+    ],
+  },
+  seconds: {
+    seoTitle: 'Age in Seconds Calculator | How Many Seconds Old Am I?',
+    question: 'How many seconds old am I?',
+    intro: 'Your age in seconds runs into the hundreds of millions. Many people mark their 1 billion seconds birthday, which arrives at about 31 years and 8 months.',
+    extraFaqs: [
+      { q: 'How many seconds old am I if I am 25?', a: 'A 25-year-old is about 789 million seconds old (9,131 or 9,132 days × 86,400).' },
+      { q: 'How many seconds are in a year?', a: 'A standard year has 31,536,000 seconds, and a leap year has 31,622,400 seconds.' },
+    ],
+  },
+};
+
+const extras = unitExtras[unit as string] || unitExtras.days;
+const allFaqs = [...currentData.faqs, ...extras.extraFaqs];
+
+// Worked example: born 1 Jan 2000, measured on 1 Jan 2025.
+const exampleDays = Math.round((Date.UTC(2025, 0, 1) - Date.UTC(2000, 0, 1)) / 86400000);
+const exampleValues: Record<string, string> = {
+  days: `${exampleDays.toLocaleString('en-US')} days`,
+  weeks: `${Math.floor(exampleDays / 7).toLocaleString('en-US')} weeks and ${exampleDays % 7} days`,
+  months: '300 months',
+  hours: `${(exampleDays * 24).toLocaleString('en-US')} hours`,
+  minutes: `${(exampleDays * 1440).toLocaleString('en-US')} minutes`,
+  seconds: `${(exampleDays * 86400).toLocaleString('en-US')} seconds`,
+};
+const exampleValue = exampleValues[unit as string];
+
+// Quick reference: approximate value at common ages (average year = 365.2425 days).
+const refAges = [1, 5, 10, 13, 16, 18, 21, 25, 30, 40, 50, 60, 70, 80];
+const perDay: Record<string, number> = { days: 1, weeks: 1 / 7, hours: 24, minutes: 1440, seconds: 86400 };
+const refValue = (years: number) => {
+  if (unit === 'months') return (years * 12).toLocaleString('en-US');
+  return Math.round(years * 365.2425 * perDay[unit as string]).toLocaleString('en-US');
+};
+
 const seoSchema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
@@ -220,7 +308,7 @@ const seoSchema = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "mainEntity": currentData.faqs.map((faq) => ({
+  "mainEntity": allFaqs.map((faq) => ({
     "@type": "Question",
     "name": faq.q,
     "acceptedAnswer": {
@@ -243,7 +331,7 @@ const siblingUnits = allUnits.filter((u) => u.slug !== unit);
 ---
 
 <Layout
-  title={`${displayTitle} Calculator | Exact Calculation`}
+  title={extras.seoTitle}
   description={currentData.metaDescription}
   schema={[seoSchema, faqSchema]}
 >
@@ -310,7 +398,7 @@ const siblingUnits = allUnits.filter((u) => u.slug !== unit);
               </tr>
             </thead>
             <tbody class="divide-y divide-black/5 dark:divide-white/5">
-              {currentData.milestones.slice(0, 4).map((m) => (
+              {currentData.milestones.map((m) => (
                 <tr>
                   <td class="py-2 pr-3 font-semibold text-foreground/90 whitespace-nowrap">{m.milestone}</td>
                   <td class="py-2 pr-3 font-mono text-primary whitespace-nowrap">{m.value}</td>
@@ -323,9 +411,46 @@ const siblingUnits = allUnits.filter((u) => u.slug !== unit);
       </Card>
     </div>
 
+    <!-- Answer + worked example -->
+    <section class="mb-16 space-y-3 text-foreground/80 leading-relaxed">
+      <h2 class="text-2xl font-heading font-bold text-foreground">{extras.question}</h2>
+      <p>{extras.intro}</p>
+      <p>
+        <strong>Worked example:</strong> someone born on 1 January 2000 was exactly
+        <strong class="text-primary">{exampleValue}</strong> old on 1 January 2025. That is 25 years
+        including 7 leap days (2000, 2004, 2008, 2012, 2016, 2020 and 2024).
+      </p>
+    </section>
+
+    <!-- Reference table -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-heading font-bold mb-2">{displayTitle} by age</h2>
+      <p class="text-sm text-foreground/60 mb-4">
+        Approximate {unit} lived at common ages{unit === 'months' ? '' : ', using the average calendar year of 365.2425 days'}. Use the calculator above for your exact figure.
+      </p>
+      <Card padding="sm" class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-black/10 dark:border-white/10 text-foreground/60">
+              <th class="py-2 px-3">Age</th>
+              <th class="py-2 px-3 capitalize">{unit}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/5 dark:divide-white/5">
+            {refAges.map((y) => (
+              <tr>
+                <td class="py-1.5 px-3">{y} year{y === 1 ? '' : 's'}</td>
+                <td class="py-1.5 px-3 font-mono text-primary">{unit === 'months' ? '' : '≈ '}{refValue(y)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </section>
+
     <!-- Frequently Asked Questions -->
     <div class="mb-16">
-      <FAQ items={currentData.faqs} title={`${displayTitle} FAQs`} description={`Common questions about measuring lifetime in ${unit}.`} />
+      <FAQ items={allFaqs} title={`${displayTitle} FAQs`} description={`Common questions about measuring lifetime in ${unit}.`} />
     </div>
 
     <!-- Sibling Unit Conversions -->

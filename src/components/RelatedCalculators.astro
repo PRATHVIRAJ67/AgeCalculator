@@ -8,7 +8,9 @@ interface Props {
 }
 
 const { current } = Astro.props;
-const relatedMain = MAIN_CALCULATORS.filter((c) => c.href !== current);
+// Compare without trailing slashes so "/page" and "/page/" match.
+const stripSlash = (p?: string) => (p && p !== '/' ? p.replace(/\/+$/, '') : p);
+const relatedMain = MAIN_CALCULATORS.filter((c) => stripSlash(c.href) !== stripSlash(current));
 ---
 
 <section class="container mx-auto px-4 pt-8 pb-12 sm:py-16 mt-[-2rem] sm:mt-0 max-w-4xl border-t border-black/10 dark:border-white/10">

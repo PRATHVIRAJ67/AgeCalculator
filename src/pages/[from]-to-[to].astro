@@ -1,0 +1,308 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Card from '../components/Card.astro';
+import FAQ from '../components/FAQ.astro';
+import RelatedCalculators from '../components/RelatedCalculators.astro';
+import {
+  ZONES, ZONE_PAIRS, pairSlug, offsetMinutes, formatOffset, formatDuration,
+  aheadBehindText, hourlyTable, workingOverlap, seasonalDifferences, clockLabel, abbrAt, zonedYMD,
+  type Zone, type TableRow,
+} from '../lib/timezones';
+
+export function getStaticPaths() {
+  return ZONE_PAIRS.map((p) => ({ params: { from: p.from, to: p.to }, props: { note: p.note } }));
+}
+
+const { from: fromSlug, to: toSlug } = Astro.params;
+const { note } = Astro.props as { note: string };
+const from = ZONES[fromSlug as string] as Zone;
+const to = ZONES[toSlug as string] as Zone;
+const slug = pairSlug({ from: from.slug, to: to.slug });
+const pageUrl = `https://ageandtimecalculator.com/${slug}/`;
+
+const now = new Date();
+const [year, month, day] = zonedYMD(now, from.iana);
+const rows = hourlyTable(from, to, year, month, day);
+const overlap = workingOverlap(rows);
+const seasons = seasonalDifferences(from, to, year);
+const hasSeasonalChange = seasons.jan.diff !== seasons.jul.diff;
+
+// Rows for fixed winter/summer dates, used in the FAQ answers so they stay true all year.
+const janRows = hourlyTable(from, to, year, 1, 15);
+const julRows = hourlyTable(from, to, year, 7, 15);
+const janDate = new Date(Date.UTC(year, 0, 15, 12));
+const julDate = new Date(Date.UTC(year, 6, 15, 12));
+
+const dayTag = (r: TableRow) => (r.dayShift > 0 ? ' (next day)' : r.dayShift < 0 ? ' (previous day)' : '');
+
+function convertAnswer(hour: number): string {
+  const j = janRows[hour];
+  const s = julRows[hour];
+  const base = `When it is ${clockLabel(hour)} ${from.abbr}`;
+  if (!hasSeasonalChange && j.toLabel === s.toLabel) {
+    return `${base}, it is ${j.toLabel}${dayTag(j)} ${abbrAt(to, janDate)}.`;
+  }
+  return `${base} in January, it is ${j.toLabel}${dayTag(j)} ${abbrAt(to, janDate)}. In July it is ${s.toLabel}${dayTag(s)} ${abbrAt(to, julDate)}, because of daylight saving time.`;
+}
+
+const zoneOffsets = (z: Zone) => {
+  const jan = formatOffset(offsetMinutes(z.iana, janDate));
+  const jul = formatOffset(offsetMinutes(z.iana, julDate));
+  if (!z.dstAbbr) return `${z.abbr} (${jan}) all year`;
+  const [std, dst] = jan === jul ? [jan, jul] : offsetMinutes(z.iana, janDate) < offsetMinutes(z.iana, julDate) ? [jan, jul] : [jul, jan];
+  return `${z.abbr} (${std}) in standard time and ${z.dstAbbr} (${dst}) in daylight saving time`;
+};
+
+const dstText = (() => {
+  if (!hasSeasonalChange) {
+    const neither = !from.dstAbbr && !to.dstAbbr;
+    return neither
+      ? `Neither ${from.abbr} nor ${to.abbr} uses daylight saving time, so the difference is ${formatDuration(seasons.jan.diff)} all year.`
+      : `Both zones change their clocks on the same dates, so the difference stays ${formatDuration(seasons.jan.diff)} all year.`;
+  }
+  return `The difference changes during the year because of daylight saving time. In January, ${seasons.jan.text}. In July, ${seasons.jul.text}.`;
+})();
+
+const overlapText = overlap.length
+  ? `${overlap.length} hour${overlap.length === 1 ? '' : 's'} of the normal 9 AM – 6 PM working day overlap: from ${clockLabel(overlap[0])} to ${clockLabel(overlap[overlap.length - 1] + 1)} ${abbrAt(from, now)}.`
+  : `The normal 9 AM – 6 PM working days do not overlap. Meetings need someone to join early in the morning or late in the evening.`;
+
+const reverse = ZONE_PAIRS.find((p) => p.from === to.slug && p.to === from.slug);
+const others = ZONE_PAIRS.filter((p) => pairSlug(p) !== slug);
+
+const faqs = [
+  { q: `What is the time difference between ${from.abbr} and ${to.abbr}?`, a: dstText },
+  { q: `What time is 9 AM ${from.abbr} in ${to.abbr}?`, a: convertAnswer(9) },
+  { q: `What time is 6 PM ${from.abbr} in ${to.abbr}?`, a: convertAnswer(18) },
+  { q: `What is the best time for a meeting between ${from.abbr} and ${to.abbr}?`, a: overlap.length ? `${overlapText} The hourly table above highlights these hours.` : overlapText },
+  { q: `Which places use ${to.abbr}?`, a: `${to.name} is used in ${to.places}. It is ${zoneOffsets(to)}.` },
+];
+
+const title = `${from.abbr} to ${to.abbr} Converter | ${from.name} to ${to.name}`;
+const description = hasSeasonalChange
+  ? `Convert ${from.abbr} to ${to.abbr} instantly. ${seasons.jan.text} in January and ${formatDuration(seasons.jul.diff)} in July. Hourly table, live clocks and best meeting times.`
+  : `Convert ${from.abbr} to ${to.abbr} instantly. ${seasons.jan.text} all year. Hourly ${from.abbr} to ${to.abbr} table, live clocks and best meeting times.`;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `${from.abbr} to ${to.abbr} Converter`,
+    url: pageUrl,
+    description,
+    applicationCategory: 'CalculatorApplication',
+    operatingSystem: 'All',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ageandtimecalculator.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Time Zone Converter', item: 'https://ageandtimecalculator.com/time-zone-converter/' },
+      { '@type': 'ListItem', position: 3, name: `${from.abbr} to ${to.abbr}`, item: pageUrl },
+    ],
+  },
+];
+
+const inputClass = 'w-full h-11 px-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-foreground focus:outline-none focus:ring-2 focus:ring-primary';
+---
+
+<Layout title={title} description={description} schema={schema}>
+  <div
+    id="pair-page"
+    class="container mx-auto px-4 py-12 md:py-16 max-w-4xl"
+    data-from={JSON.stringify(from)}
+    data-to={JSON.stringify(to)}
+  >
+    <nav aria-label="Breadcrumb" class="text-xs text-foreground/60 mb-6">
+      <a href="/" class="hover:text-primary">Home</a>
+      <span class="mx-1">/</span>
+      <a href="/time-zone-converter/" class="hover:text-primary">Time Zone Converter</a>
+      <span class="mx-1">/</span>
+      <span class="text-foreground/80">{from.abbr} to {to.abbr}</span>
+    </nav>
+
+    <div class="text-center mb-10">
+      <h1 class="text-4xl md:text-5xl font-heading font-bold mb-4 tracking-tight">
+        {from.abbr} to {to.abbr} <span class="text-transparent bg-clip-text bg-linear-to-r from-primary to-secondary">Converter</span>
+      </h1>
+      <p class="text-lg text-foreground/80 max-w-2xl mx-auto">
+        Convert {from.name} ({from.abbr}) to {to.name} ({to.abbr}{to.dstAbbr ? `/${to.dstAbbr}` : ''}). Daylight saving time is handled automatically.
+      </p>
+    </div>
+
+    <!-- Live clocks -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <Card padding="md" class="text-center">
+        <p class="text-xs uppercase tracking-wider text-foreground/60 mb-1">Now in {from.name}</p>
+        <p id="clock-from" class="text-3xl font-mono font-bold text-primary tabular-nums">--:--</p>
+        <p id="clock-from-date" class="text-sm text-foreground/60 mt-1">&nbsp;</p>
+      </Card>
+      <Card padding="md" class="text-center">
+        <p class="text-xs uppercase tracking-wider text-foreground/60 mb-1">Now in {to.name}</p>
+        <p id="clock-to" class="text-3xl font-mono font-bold text-primary tabular-nums">--:--</p>
+        <p id="clock-to-date" class="text-sm text-foreground/60 mt-1">&nbsp;</p>
+      </Card>
+    </div>
+    <p class="text-center text-base font-medium mb-10">
+      <span id="diff-now">{aheadBehindText(from, to, now)}</span>.
+    </p>
+
+    <!-- Converter -->
+    <Card padding="lg" class="max-w-3xl mx-auto shadow-2xl border-black/15 dark:border-white/20 mb-12">
+      <form id="pair-form" class="grid grid-cols-1 md:grid-cols-2 gap-6" onsubmit="return false">
+        <div class="space-y-2">
+          <label for="pair-input" class="block text-sm font-medium text-foreground/80">Date &amp; time in {from.abbr}</label>
+          <input id="pair-input" type="datetime-local" class={inputClass} />
+        </div>
+        <div class="space-y-2">
+          <span class="block text-sm font-medium text-foreground/80">Time in {to.abbr}</span>
+          <div id="pair-result" class="w-full min-h-11 flex items-center px-4 rounded-xl bg-primary/15 border border-primary/30 text-primary font-bold" aria-live="polite">
+            Pick a time to convert
+          </div>
+        </div>
+      </form>
+      <div class="flex flex-wrap gap-4 justify-center mt-6 text-sm">
+        {reverse && (
+          <a href={`/${pairSlug(reverse)}/`} class="text-primary hover:underline">⇄ Convert {to.abbr} to {from.abbr}</a>
+        )}
+        <a href="/time-zone-converter/" class="text-primary hover:underline">Convert other time zones →</a>
+      </div>
+    </Card>
+
+    <!-- About this conversion -->
+    <section class="mb-12 space-y-3 text-foreground/80 leading-relaxed">
+      <h2 class="text-2xl font-heading font-bold text-foreground">{from.abbr} to {to.abbr} time difference</h2>
+      <p>{dstText}</p>
+      <p>{note}</p>
+      <ul class="list-disc list-inside space-y-1 text-sm">
+        <li><strong>{from.name}</strong> is {zoneOffsets(from)}. It is used in {from.places}.</li>
+        <li><strong>{to.name}</strong> is {zoneOffsets(to)}. It is used in {to.places}.</li>
+      </ul>
+    </section>
+
+    <!-- Hourly table -->
+    <section class="mb-12">
+      <h2 class="text-2xl font-heading font-bold mb-2">{from.abbr} to {to.abbr} conversion table</h2>
+      <p class="text-sm text-foreground/60 mb-4">
+        Every hour of today in {from.abbr}, converted to {to.abbr}. <span class="inline-block px-2 rounded bg-secondary/15 text-secondary font-medium">Highlighted</span> rows are working hours (9 AM – 6 PM) in both places.
+      </p>
+      <Card padding="sm" class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-black/10 dark:border-white/10 text-foreground/60">
+              <th class="py-2 px-3">{from.abbr}</th>
+              <th class="py-2 px-3"><span id="table-to-abbr">{abbrAt(to, now)}</span></th>
+            </tr>
+          </thead>
+          <tbody id="pair-table" class="divide-y divide-black/5 dark:divide-white/5">
+            {rows.map((r) => (
+              <tr class={overlap.includes(r.fromHour) ? 'bg-secondary/10' : ''}>
+                <td class="py-1.5 px-3 font-mono">{r.fromLabel}</td>
+                <td class="py-1.5 px-3 font-mono text-primary">
+                  {r.toLabel}
+                  {r.dayShift !== 0 && <span class="text-xs text-foreground/50 font-sans ml-1">{r.dayShift > 0 ? 'next day' : 'previous day'}</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </section>
+
+    <!-- Best meeting time -->
+    <section class="mb-12">
+      <h2 class="text-2xl font-heading font-bold mb-2">Best time for a meeting</h2>
+      <p id="overlap-text" class="text-foreground/80 leading-relaxed">{overlapText}</p>
+    </section>
+
+    <div class="mb-12">
+      <FAQ items={faqs} title={`${from.abbr} to ${to.abbr} FAQs`} description={`Common questions about converting ${from.name} to ${to.name}.`} />
+    </div>
+
+    <!-- Other conversions -->
+    <section class="mb-8">
+      <h2 class="text-xl font-heading font-bold mb-4 text-center">Popular time zone conversions</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {others.map((p) => (
+          <a
+            href={`/${pairSlug(p)}/`}
+            class="p-3 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-center text-sm font-semibold text-foreground/80 hover:text-primary"
+          >
+            {ZONES[p.from].abbr} to {ZONES[p.to].abbr}
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <RelatedCalculators current="/time-zone-converter/" />
+</Layout>
+
+<script>
+  import {
+    type Zone, parseLocalInput, zonedYMD, hourlyTable, workingOverlap, aheadBehindText, abbrAt, clockLabel,
+  } from '../lib/timezones';
+
+  const root = document.getElementById('pair-page');
+  if (root) {
+    const from: Zone = JSON.parse(root.dataset.from!);
+    const to: Zone = JSON.parse(root.dataset.to!);
+    const $ = (id: string) => document.getElementById(id)!;
+
+    const timeFmt = (z: Zone) => new Intl.DateTimeFormat('en-US', { timeZone: z.iana, hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    const dateFmt = (z: Zone) => new Intl.DateTimeFormat('en-US', { timeZone: z.iana, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const resultFmt = new Intl.DateTimeFormat('en-US', { timeZone: to.iana, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+    function tickClocks() {
+      const now = new Date();
+      $('clock-from').textContent = `${timeFmt(from).format(now)} ${abbrAt(from, now)}`;
+      $('clock-to').textContent = `${timeFmt(to).format(now)} ${abbrAt(to, now)}`;
+      $('clock-from-date').textContent = dateFmt(from).format(now);
+      $('clock-to-date').textContent = dateFmt(to).format(now);
+      $('diff-now').textContent = aheadBehindText(from, to, now);
+    }
+
+    // Rebuild the table for today's date so it stays right after DST changes.
+    function renderTable() {
+      const now = new Date();
+      const [y, m, d] = zonedYMD(now, from.iana);
+      const rows = hourlyTable(from, to, y, m, d);
+      const overlap = workingOverlap(rows);
+      $('table-to-abbr').textContent = abbrAt(to, now);
+      $('pair-table').innerHTML = rows.map((r) => {
+        const shift = r.dayShift === 0 ? '' : `<span class="text-xs text-foreground/50 font-sans ml-1">${r.dayShift > 0 ? 'next day' : 'previous day'}</span>`;
+        return `<tr class="${overlap.includes(r.fromHour) ? 'bg-secondary/10' : ''}"><td class="py-1.5 px-3 font-mono">${r.fromLabel}</td><td class="py-1.5 px-3 font-mono text-primary">${r.toLabel}${shift}</td></tr>`;
+      }).join('');
+      $('overlap-text').textContent = overlap.length
+        ? `${overlap.length} hour${overlap.length === 1 ? '' : 's'} of the normal 9 AM – 6 PM working day overlap: from ${clockLabel(overlap[0])} to ${clockLabel(overlap[overlap.length - 1] + 1)} ${abbrAt(from, now)}.`
+        : 'The normal 9 AM – 6 PM working days do not overlap. Meetings need someone to join early in the morning or late in the evening.';
+    }
+
+    const input = $('pair-input') as HTMLInputElement;
+    const result = $('pair-result');
+
+    function convert() {
+      const instant = parseLocalInput(input.value, from.iana);
+      if (!instant) { result.textContent = 'Pick a time to convert'; return; }
+      result.textContent = `${resultFmt.format(instant)} ${abbrAt(to, instant)}`;
+    }
+
+    // Default the input to the current time in the "from" zone.
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: from.iana, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(now);
+    const g = (t: string) => parts.find((p) => p.type === t)?.value;
+    input.value = `${g('year')}-${g('month')}-${g('day')}T${g('hour')}:${g('minute')}`;
+
+    input.addEventListener('input', convert);
+    convert();
+    renderTable();
+    tickClocks();
+    setInterval(tickClocks, 1000);
+  }
+</script>

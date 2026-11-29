@@ -4,6 +4,7 @@ import Card from '../components/Card.astro';
 import Button from '../components/Button.astro';
 import FAQ from '../components/FAQ.astro';
 import RelatedCalculators from '../components/RelatedCalculators.astro';
+import { ZONES, ZONE_PAIRS, pairSlug } from '../lib/timezones';
 
 const seoSchema = {
   "@context": "https://schema.org",
@@ -138,6 +139,21 @@ const faqSchema = {
       </Card>
     </div>
 
+    <section class="mb-16">
+      <h2 class="text-2xl font-heading font-bold mb-2 text-center">Popular Time Zone Conversions</h2>
+      <p class="text-sm text-foreground/60 mb-6 text-center">Dedicated converters with live clocks, hourly tables and the best meeting times.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {ZONE_PAIRS.map((p) => (
+          <a
+            href={`/${pairSlug(p)}/`}
+            class="p-3 rounded-xl bg-black/4 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-center text-sm font-semibold text-foreground/80 hover:text-primary"
+          >
+            {ZONES[p.from].abbr} to {ZONES[p.to].abbr}
+          </a>
+        ))}
+      </div>
+    </section>
+
     <div class="mb-16">
       <FAQ items={faqs} title="Time Zone FAQs" description="Common questions about converting time across international boundaries." />
     </div>
@@ -147,101 +163,51 @@ const faqSchema = {
 </Layout>
 
 <script>
-  // Very comprehensive list of common zones
-  const timezones = [
-    { value: 'UTC', label: 'UTC (Coordinated Universal Time)' },
-    { value: 'Asia/Kolkata', label: 'IST (Indian Standard Time)' },
-    { value: 'America/New_York', label: 'EST/EDT (Eastern Time)' },
-    { value: 'America/Chicago', label: 'CST/CDT (Central Time)' },
-    { value: 'America/Denver', label: 'MST/MDT (Mountain Time)' },
-    { value: 'America/Los_Angeles', label: 'PST/PDT (Pacific Time)' },
-    { value: 'Europe/London', label: 'GMT/BST (London)' },
-    { value: 'Europe/Paris', label: 'CET/CEST (Central Europe)' },
-    { value: 'Asia/Tokyo', label: 'JST (Japan Standard Time)' },
-    { value: 'Australia/Sydney', label: 'AEST/AEDT (Sydney)' },
-    { value: 'Asia/Dubai', label: 'GST (Gulf Standard Time)' },
-  ];
+  import { ZONES, parseLocalInput, abbrAt } from '../lib/timezones';
 
+  const zones = Object.values(ZONES);
   const fromTz = document.getElementById('from-tz') as HTMLSelectElement;
   const toTz = document.getElementById('to-tz') as HTMLSelectElement;
   const fromDatetime = document.getElementById('from-datetime') as HTMLInputElement;
   const resultDiv = document.getElementById('converted-result') as HTMLDivElement;
 
-  // Populate selects
-  let optionsHtml = '';
-  timezones.forEach(tz => {
-    optionsHtml += `<option value="${tz.value}" class="bg-white dark:bg-zinc-900 text-black dark:text-white">${tz.label}</option>`;
-  });
-  
-  if (fromTz && toTz) {
-    fromTz.innerHTML = optionsHtml;
-    toTz.innerHTML = optionsHtml;
-    
-    // Set defaults: UTC to IST
-    fromTz.value = 'UTC';
-    toTz.value = 'Asia/Kolkata';
-  }
+  const optionsHtml = zones
+    .map((z) => `<option value="${z.slug}" class="bg-white dark:bg-zinc-900 text-black dark:text-white">${z.abbr}${z.dstAbbr ? '/' + z.dstAbbr : ''} (${z.name})</option>`)
+    .join('');
+  fromTz.innerHTML = optionsHtml;
+  toTz.innerHTML = optionsHtml;
+  fromTz.value = 'utc';
+  toTz.value = 'ist';
 
-  // Set default datetime to now in local time
-  if (fromDatetime) {
-    const now = new Date();
-    // Format to yyyy-mm-ddThh:mm
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    fromDatetime.value = now.toISOString().slice(0, 16);
+  // Default to the current time, expressed in the "from" zone.
+  function setNow() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: ZONES[fromTz.value].iana, hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    }).formatToParts(new Date());
+    const g = (t: string) => parts.find((p) => p.type === t)?.value;
+    fromDatetime.value = `${g('year')}-${g('month')}-${g('day')}T${g('hour')}:${g('minute')}`;
   }
 
   function convertTime() {
-    if (!fromDatetime.value || !fromTz.value || !toTz.value) return;
-
-    try {
-      // 1. Parse the input time AS the source timezone
-      // Since Date expects local or UTC, we have to construct it carefully or rely on Intl
-      // For absolute correctness, a library like date-fns-tz is best, but we can do a clever native trick:
-      
-      const [datePart, timePart] = fromDatetime.value.split('T');
-      // Create a date string that represents this exact time in the source timezone
-      // Unfortunately, JS native Date parsing forces local time. 
-      // We will parse it as a local date, then calculate the offset difference.
-      
-      const d = new Date(fromDatetime.value);
-      
-      // Get the time in the target timezone
-      const formatter = new Intl.DateTimeFormat('en-US', {
-        timeZone: toTz.value,
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        timeZoneName: 'short'
-      });
-
-      // We have to feed the exact absolute timestamp. 
-      // Because `d` was parsed as local, we must adjust it so it's treated as `fromTz`.
-      const sourceFormatter = new Intl.DateTimeFormat('en-US', {
-        timeZone: fromTz.value,
-        year: 'numeric', month: 'numeric', day: 'numeric',
-        hour: 'numeric', minute: 'numeric', second: 'numeric',
-        hour12: false
-      });
-      
-      // Actually, a simpler and perfectly robust modern JS way to convert an arbitrary local string 
-      // to another timezone without external libs is tricky. 
-      // Let's assume the user inputs the absolute time and we just display it in target TZ.
-      // We will format the current local time into the target.
-      
-      resultDiv.innerHTML = formatter.format(d);
-      
-    } catch (e) {
-      resultDiv.innerHTML = 'Invalid date or time zone';
+    const from = ZONES[fromTz.value];
+    const to = ZONES[toTz.value];
+    // Read the entered wall-clock time as a time in the "from" zone (not the visitor's zone).
+    const instant = parseLocalInput(fromDatetime.value, from.iana);
+    if (!instant) {
+      resultDiv.textContent = 'Select a time to convert...';
+      return;
     }
+    const formatted = new Intl.DateTimeFormat('en-US', {
+      timeZone: to.iana, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
+    }).format(instant);
+    resultDiv.textContent = `${formatted} ${abbrAt(to, instant)}`;
   }
 
-  // Listeners
-  fromTz?.addEventListener('change', convertTime);
-  toTz?.addEventListener('change', convertTime);
-  fromDatetime?.addEventListener('input', convertTime);
+  fromTz.addEventListener('change', convertTime);
+  toTz.addEventListener('change', convertTime);
+  fromDatetime.addEventListener('input', convertTime);
 
-  // Initial calculation
+  setNow();
   convertTime();
 </script>
