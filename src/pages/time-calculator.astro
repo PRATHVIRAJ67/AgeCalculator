@@ -22,6 +22,22 @@ const faqs = [
   {
     q: "What are common uses for this time calculator?",
     a: "Common use cases include summing work shift hours for payroll, calculating flight layovers and itineraries, timing audio/video playlists, and tracking athletic split times."
+  },
+  {
+    q: "How do I convert minutes to decimal hours?",
+    a: "Divide the minutes by 60. For example, 45 minutes is 45 ÷ 60 = 0.75 hours, so 7 hours 45 minutes is 7.75 hours. This is the format most timesheets and payroll systems expect."
+  },
+  {
+    q: "How do I add hours and minutes by hand?",
+    a: "Add the hours and minutes separately. If the minutes come to 60 or more, subtract 60 and carry 1 to the hours. For example, 2 h 45 m + 1 h 30 m = 3 h 75 m, which becomes 4 h 15 m."
+  },
+  {
+    q: "What happens if I subtract a bigger time from a smaller one?",
+    a: "The calculator shows the result as a negative duration, so you can see how far short the first time is. For example, 2 hours minus 3 hours 30 minutes gives −1 hour 30 minutes."
+  },
+  {
+    q: "Can I add more than two times together?",
+    a: "Yes. Add the first two, then enter the result as Time 1 and add the next value. Repeat until every time is included, for example to total a week of work shifts."
   }
 ];
 
@@ -141,6 +157,66 @@ const faqSchema = {
         </ul>
       </Card>
     </div>
+
+    <section class="mt-16 space-y-4 text-foreground/80 leading-relaxed">
+      <h2 class="text-2xl font-heading font-bold text-foreground">How to add or subtract time</h2>
+      <ol class="list-decimal list-inside space-y-1">
+        <li>Enter the first time in days, hours, minutes and seconds. Leave unused fields at 0.</li>
+        <li>Choose <strong>Add</strong> or <strong>Subtract</strong>.</li>
+        <li>Enter the second time. The result appears in days, hours, minutes and seconds, and as decimal days, hours, minutes and total seconds.</li>
+      </ol>
+      <p>The calculator converts both times to seconds, adds or subtracts them, then converts back. 60 seconds carry into a minute, 60 minutes into an hour and 24 hours into a day, so you never have to carry digits yourself.</p>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-2xl font-heading font-bold mb-4">Worked examples</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card padding="md" class="border-black/10 dark:border-white/10">
+          <h3 class="font-semibold mb-1">Adding hours and minutes</h3>
+          <p class="text-sm text-foreground/70">2 h 45 m + 1 h 30 m = <strong class="text-primary">4 h 15 m</strong>. The 75 minutes become 1 hour 15 minutes.</p>
+        </Card>
+        <Card padding="md" class="border-black/10 dark:border-white/10">
+          <h3 class="font-semibold mb-1">Totalling shifts for payroll</h3>
+          <p class="text-sm text-foreground/70">8 h 30 m + 7 h 45 m + 9 h 15 m = <strong class="text-primary">25 h 30 m</strong>, which is 25.5 decimal hours.</p>
+        </Card>
+        <Card padding="md" class="border-black/10 dark:border-white/10">
+          <h3 class="font-semibold mb-1">Subtracting across days</h3>
+          <p class="text-sm text-foreground/70">3 days 4 h − 1 day 10 h 30 m = <strong class="text-primary">1 day 17 h 30 m</strong> (41.5 hours).</p>
+        </Card>
+      </div>
+    </section>
+
+    <section class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2">Minutes to decimal hours</h2>
+        <p class="text-sm text-foreground/60 mb-3">For timesheets and payroll.</p>
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm">
+          <thead><tr class="border-b border-black/10 dark:border-white/10 text-foreground/60"><th class="py-2 pr-3">Minutes</th><th class="py-2 pr-3">Decimal hours</th></tr></thead>
+          <tbody class="divide-y divide-black/5 dark:divide-white/5">
+            <tr><td class="py-1.5 pr-3">6</td><td class="py-1.5 pr-3 font-mono text-primary">0.1</td></tr>
+            <tr><td class="py-1.5 pr-3">10</td><td class="py-1.5 pr-3 font-mono text-primary">0.17</td></tr>
+            <tr><td class="py-1.5 pr-3">15</td><td class="py-1.5 pr-3 font-mono text-primary">0.25</td></tr>
+            <tr><td class="py-1.5 pr-3">20</td><td class="py-1.5 pr-3 font-mono text-primary">0.33</td></tr>
+            <tr><td class="py-1.5 pr-3">30</td><td class="py-1.5 pr-3 font-mono text-primary">0.5</td></tr>
+            <tr><td class="py-1.5 pr-3">40</td><td class="py-1.5 pr-3 font-mono text-primary">0.67</td></tr>
+            <tr><td class="py-1.5 pr-3">45</td><td class="py-1.5 pr-3 font-mono text-primary">0.75</td></tr>
+            <tr><td class="py-1.5 pr-3">50</td><td class="py-1.5 pr-3 font-mono text-primary">0.83</td></tr>
+          </tbody></table></div>
+      </Card>
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2">Time unit conversions</h2>
+        <p class="text-sm text-foreground/60 mb-3">The values the calculator uses to carry units.</p>
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm">
+          <thead><tr class="border-b border-black/10 dark:border-white/10 text-foreground/60"><th class="py-2 pr-3">Unit</th><th class="py-2 pr-3">Equals</th></tr></thead>
+          <tbody class="divide-y divide-black/5 dark:divide-white/5">
+            <tr><td class="py-1.5 pr-3">1 minute</td><td class="py-1.5 pr-3 font-mono text-primary">60 seconds</td></tr>
+            <tr><td class="py-1.5 pr-3">1 hour</td><td class="py-1.5 pr-3 font-mono text-primary">60 minutes = 3,600 seconds</td></tr>
+            <tr><td class="py-1.5 pr-3">1 day</td><td class="py-1.5 pr-3 font-mono text-primary">24 hours = 1,440 minutes</td></tr>
+            <tr><td class="py-1.5 pr-3">1 day</td><td class="py-1.5 pr-3 font-mono text-primary">86,400 seconds</td></tr>
+            <tr><td class="py-1.5 pr-3">1 week</td><td class="py-1.5 pr-3 font-mono text-primary">168 hours = 10,080 minutes</td></tr>
+          </tbody></table></div>
+      </Card>
+    </section>
 
     <div class="mt-16 mb-8">
       <FAQ items={faqs} title="Time Calculator FAQs" description="Common questions about adding and subtracting time units." />

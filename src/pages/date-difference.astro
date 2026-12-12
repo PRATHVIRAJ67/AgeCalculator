@@ -22,6 +22,22 @@ const faqs = [
   {
     q: "What does 'Include End Day' mean?",
     a: "By default, duration calculations count the time between two points (exclusive of the final calendar day). Checking 'Include End Day' adds one full day (+24 hours), which is standard practice for vacation planning and legal notice periods."
+  },
+  {
+    q: "How many days are there between two dates, including both?",
+    a: "Count the days between them, then add 1. For example, 1 January to 31 December 2026 is 364 days apart, or 365 days if you count both the first and last day. Tick 'Include End Day' to have the calculator do this."
+  },
+  {
+    q: "Does the date calculator account for leap years?",
+    a: "Yes. It works from real calendar dates, so 29 February is counted whenever it falls in your range. For example, 1 January to 1 March is 59 days in 2026 but 60 days in the leap year 2028."
+  },
+  {
+    q: "How do I find the number of weeks between two dates?",
+    a: "Enter both dates and read the weeks line in the results. It shows full weeks plus the remaining days, for example 10 weeks and 3 days."
+  },
+  {
+    q: "Can I calculate the time between two times on the same day?",
+    a: "Yes. Both fields accept a date and a time, so you can measure anything from a few minutes to many years, and the result shows the exact hours, minutes and seconds."
   }
 ];
 
@@ -118,6 +134,42 @@ const faqSchema = {
         </ul>
       </Card>
     </div>
+
+    <section class="mt-16 space-y-4 text-foreground/80 leading-relaxed">
+      <h2 class="text-2xl font-heading font-bold text-foreground">How to count the days between two dates</h2>
+      <p>Enter a start and an end date (and a time, if it matters), then press <strong>Calculate Difference</strong>. You get the gap in years, months and days, plus the same span as weeks, total days, hours, minutes and seconds.</p>
+      <p>By default the result counts the days <em>between</em> the dates, the same way you would count nights in a hotel. If both the first and last day should count, such as for leave, notice periods or event duration, tick <strong>Include End Day</strong>.</p>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-2xl font-heading font-bold mb-4">Examples</h2>
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm">
+          <thead><tr class="border-b border-black/10 dark:border-white/10 text-foreground/60"><th class="py-2 pr-3">From – to</th><th class="py-2 pr-3">Difference</th></tr></thead>
+          <tbody class="divide-y divide-black/5 dark:divide-white/5">
+            <tr><td class="py-1.5 pr-3">1 Jan 2026 – 31 Dec 2026</td><td class="py-1.5 pr-3 font-mono text-primary">364 days (365 including the end day)</td></tr>
+            <tr><td class="py-1.5 pr-3">1 Jan 2026 – 1 Mar 2026</td><td class="py-1.5 pr-3 font-mono text-primary">59 days (1 month 28 days)</td></tr>
+            <tr><td class="py-1.5 pr-3">1 Jan 2028 – 1 Mar 2028 (leap year)</td><td class="py-1.5 pr-3 font-mono text-primary">60 days (2 months)</td></tr>
+            <tr><td class="py-1.5 pr-3">15 Aug 1947 – 15 Aug 2026</td><td class="py-1.5 pr-3 font-mono text-primary">79 years = 28,855 days</td></tr>
+            <tr><td class="py-1.5 pr-3">9:00 AM – 5:30 PM, same day</td><td class="py-1.5 pr-3 font-mono text-primary">8 hours 30 minutes</td></tr>
+          </tbody></table></div>
+      </Card>
+    </section>
+
+    <section class="mt-12">
+      <Card padding="md" class="border-black/10 dark:border-white/10">
+        <h2 class="text-lg font-heading font-semibold mb-2">How many days are in…</h2>
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm">
+          <thead><tr class="border-b border-black/10 dark:border-white/10 text-foreground/60"><th class="py-2 pr-3">Period</th><th class="py-2 pr-3">Days</th></tr></thead>
+          <tbody class="divide-y divide-black/5 dark:divide-white/5">
+            <tr><td class="py-1.5 pr-3">1 week</td><td class="py-1.5 pr-3 font-mono text-primary">7</td></tr>
+            <tr><td class="py-1.5 pr-3">1 month</td><td class="py-1.5 pr-3 font-mono text-primary">28, 29, 30 or 31</td></tr>
+            <tr><td class="py-1.5 pr-3">1 quarter</td><td class="py-1.5 pr-3 font-mono text-primary">90, 91 or 92</td></tr>
+            <tr><td class="py-1.5 pr-3">1 year</td><td class="py-1.5 pr-3 font-mono text-primary">365 (366 in a leap year)</td></tr>
+            <tr><td class="py-1.5 pr-3">4 years</td><td class="py-1.5 pr-3 font-mono text-primary">1,461</td></tr>
+          </tbody></table></div>
+      </Card>
+    </section>
 
     <div class="mt-16 mb-8">
       <FAQ items={faqs} title="Date Calculation FAQs" description="Helpful answers about chronological date math and intervals." />

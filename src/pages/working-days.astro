@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import Card from '../components/Card.astro';
 import Button from '../components/Button.astro';
+import FAQ from '../components/FAQ.astro';
+import RelatedCalculators from '../components/RelatedCalculators.astro';
 
 const seoSchema = {
   "@context": "https://schema.org",
@@ -11,9 +13,58 @@ const seoSchema = {
   "description": "Calculate the exact number of business and working days between two dates, excluding weekends.",
   "applicationCategory": "CalculatorApplication"
 };
+
+// Monday–Friday days in each month, for this year and next (computed at build time).
+const thisYear = new Date().getFullYear();
+const years = [thisYear, thisYear + 1];
+const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const weekdaysIn = (y: number, m: number) => {
+  let n = 0;
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  for (let d = 1; d <= days; d++) {
+    const wd = new Date(Date.UTC(y, m, d)).getUTCDay();
+    if (wd !== 0 && wd !== 6) n++;
+  }
+  return n;
+};
+const monthRows = monthNames.map((name, m) => ({ name, counts: years.map((y) => weekdaysIn(y, m)) }));
+const yearTotals = years.map((_, i) => monthRows.reduce((sum, r) => sum + r.counts[i], 0));
+
+const faqs = [
+  {
+    q: "Does the working days calculator exclude public holidays?",
+    a: "No. It counts every Monday to Friday between your dates and treats Saturday and Sunday as the weekend. Public holidays differ by country and region, so subtract any that fall in your range from the result."
+  },
+  {
+    q: "Are the start and end dates included?",
+    a: "Yes. Both the start date and the end date are counted. For example, Monday to Friday of the same week gives 5 working days."
+  },
+  {
+    q: `How many working days are there in ${years[0]}?`,
+    a: `${years[0]} has ${yearTotals[0]} weekdays (Monday to Friday) and ${years[1]} has ${yearTotals[1]}. Subtract your public holidays to get the number of days you actually work.`
+  },
+  {
+    q: "How many working days are in a month on average?",
+    a: "About 21.7. A month has between 20 and 23 weekdays depending on its length and which day it starts on."
+  },
+  {
+    q: "What can I use a working days count for?",
+    a: "Common uses are project deadlines, delivery estimates, notice periods, leave planning, payroll and SLA response times that are measured in business days."
+  }
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": { "@type": "Answer", "text": f.a }
+  }))
+};
 ---
 
-<Layout title="Working Days Calculator | Business Days Between Dates" description="Easily calculate the number of working days and weekends between two dates. Perfect for HR, payroll, project management, and business planning." schema={seoSchema}>
+<Layout title="Working Days Calculator | Business Days Between Dates" description="Easily calculate the number of working days and weekends between two dates. Perfect for HR, payroll, project management, and business planning." schema={[seoSchema, faqSchema]}>
   
   <div class="container mx-auto px-4 py-16 max-w-4xl">
     <div class="text-center mb-12">
@@ -67,7 +118,45 @@ const seoSchema = {
     </div>
 
     
+    <section class="mt-16 space-y-4 text-foreground/80 leading-relaxed">
+      <h2 class="text-2xl font-heading font-bold text-foreground">How working days are counted</h2>
+      <p>The calculator goes through every date from your start date to your end date, including both. Monday to Friday count as working days, and Saturday and Sunday count as the weekend.</p>
+      <p>Public holidays are not removed automatically because they differ between countries, states and companies. Subtract the holidays in your range from the result. For example, 22 weekdays with 2 public holidays means 20 days of work.</p>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-2xl font-heading font-bold mb-2">Working days per month in {years[0]} and {years[1]}</h2>
+      <p class="text-sm text-foreground/60 mb-4">Monday to Friday, before public holidays.</p>
+      <Card padding="sm" class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-black/10 dark:border-white/10 text-foreground/60">
+              <th class="py-2 px-3">Month</th>
+              {years.map((y) => <th class="py-2 px-3">{y}</th>)}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/5 dark:divide-white/5">
+            {monthRows.map((r) => (
+              <tr>
+                <td class="py-1.5 px-3">{r.name}</td>
+                {r.counts.map((c) => <td class="py-1.5 px-3 font-mono text-primary">{c}</td>)}
+              </tr>
+            ))}
+            <tr class="font-semibold">
+              <td class="py-1.5 px-3">Total</td>
+              {yearTotals.map((t) => <td class="py-1.5 px-3 font-mono text-primary">{t}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </Card>
+    </section>
+
+    <div class="mt-16 mb-8">
+      <FAQ items={faqs} title="Working Days FAQs" description="Common questions about counting business days." />
+    </div>
   </div>
+
+  <RelatedCalculators current="/working-days/" />
 </Layout>
 
 <script>
@@ -79,8 +168,12 @@ const seoSchema = {
 
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const start = new Date(startInput.value);
-    const end = new Date(endInput.value);
+    const toLocalDate = (v: string) => {
+      const [y, m, d] = v.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    };
+    const start = toLocalDate(startInput.value);
+    const end = toLocalDate(endInput.value);
     
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       alert("Please enter valid dates.");
