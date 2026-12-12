@@ -1,19 +1,51 @@
 # Age & Time Calculator
 
-> Free online age, date, and time calculators. Find your exact age in years, months, weeks, days, hours, minutes, and seconds; calculate the difference between any two dates; add or subtract days, hours, minutes, and seconds; count working days; and more.
+> Free online age, date, and time calculators. Find your exact age in years, months, weeks, days, hours, minutes, and seconds; calculate the difference between any two dates; add or subtract time; convert between time zones; count working days; and more.
 
-Key features: exact age calculation (calendar-accurate, handles leap years and month-end dates), date difference calculator, time addition/subtraction calculator, working-days counter, birthday countdown, live age ticker, plus fun calculators (planet age, zodiac signs, pet age, birthstones). No sign-up required, unlimited use, runs entirely in the browser — dates are never sent to a server.
+Key features: exact age calculation (calendar-accurate, handles leap years and month-end dates), date difference calculator, time addition/subtraction calculator, DST-aware time zone converter, working-days counter, birthday countdown, live age ticker, plus fun calculators (planet age, zodiac signs, pet age, birthstones). No sign-up required, unlimited use, runs entirely in the browser — dates are never sent to a server.
 
 ## Core tools
-- [Age Calculator](/): exact age in years, months, weeks, days, hours, minutes, and seconds
-- [Date Calculator](/date-difference): difference between two dates and times
-- [Time Calculator](/time-calculator): add or subtract days, hours, minutes, and seconds
+- [Age Calculator](https://ageandtimecalculator.com/): exact age in years, months, weeks, days, hours, minutes, and seconds
+- [Chronological Age Calculator](https://ageandtimecalculator.com/age-calculator/): detailed age breakdown from a date of birth
+- [Date Calculator](https://ageandtimecalculator.com/date-difference/): difference between two dates and times
+- [Time Calculator](https://ageandtimecalculator.com/time-calculator/): add or subtract days, hours, minutes, and seconds
+- [Time Zone Converter](https://ageandtimecalculator.com/time-zone-converter/): convert a time between world time zones, with daylight saving time handled
+- [Working Days Calculator](https://ageandtimecalculator.com/working-days/): business days between two dates
+
+## Age in a single unit
+- [Age in Days](https://ageandtimecalculator.com/age-in-days/)
+- [Age in Weeks](https://ageandtimecalculator.com/age-in-weeks/)
+- [Age in Months](https://ageandtimecalculator.com/age-in-months/)
+- [Age in Hours](https://ageandtimecalculator.com/age-in-hours/)
+- [Age in Minutes](https://ageandtimecalculator.com/age-in-minutes/)
+- [Age in Seconds](https://ageandtimecalculator.com/age-in-seconds/)
+
+## Time zone conversions
+- [IST to EST](https://ageandtimecalculator.com/ist-to-est/) · [EST to IST](https://ageandtimecalculator.com/est-to-ist/)
+- [IST to PST](https://ageandtimecalculator.com/ist-to-pst/) · [PST to IST](https://ageandtimecalculator.com/pst-to-ist/)
+- [IST to CST](https://ageandtimecalculator.com/ist-to-cst/) · [CST to IST](https://ageandtimecalculator.com/cst-to-ist/)
+- [GMT to IST](https://ageandtimecalculator.com/gmt-to-ist/) · [IST to GMT](https://ageandtimecalculator.com/ist-to-gmt/)
+- [UTC to IST](https://ageandtimecalculator.com/utc-to-ist/) · [IST to UTC](https://ageandtimecalculator.com/ist-to-utc/)
+- [EST to PST](https://ageandtimecalculator.com/est-to-pst/) · [PST to EST](https://ageandtimecalculator.com/pst-to-est/)
+- [GST to IST](https://ageandtimecalculator.com/gst-to-ist/) · [CET to IST](https://ageandtimecalculator.com/cet-to-ist/)
+- [IST to AEST](https://ageandtimecalculator.com/ist-to-aest/) · [IST to SGT](https://ageandtimecalculator.com/ist-to-sgt/)
+
+## Birthdays and fun calculators
+- [Birthday Calculator](https://ageandtimecalculator.com/birthday-calculator/)
+- [Birthday Countdown](https://ageandtimecalculator.com/birthday-countdown/)
+- [Live Age Counter](https://ageandtimecalculator.com/live-age/)
+- [Planet Age Calculator](https://ageandtimecalculator.com/planet-age-calculator/)
+- [Dog Age Calculator](https://ageandtimecalculator.com/dog-age-calculator/)
+- [Cat Age Calculator](https://ageandtimecalculator.com/cat-age-calculator/)
+- [Western Zodiac](https://ageandtimecalculator.com/western-zodiac/)
+- [Chinese Zodiac](https://ageandtimecalculator.com/chinese-zodiac/)
+- [Birthstone](https://ageandtimecalculator.com/birthstone/)
 
 ## Other pages
-- [About](/about)
-- [Contact](/contact)
-- [Privacy Policy](/privacy-policy)
-- [Terms & Conditions](/terms-and-conditions)
-- [Disclaimer](/disclaimer)
-- [Cookie Policy](/cookie-policy)
-- [DMCA Policy](/dmca)
+- [About](https://ageandtimecalculator.com/about/)
+- [Contact](https://ageandtimecalculator.com/contact/)
+- [Privacy Policy](https://ageandtimecalculator.com/privacy-policy/)
+- [Terms & Conditions](https://ageandtimecalculator.com/terms-and-conditions/)
+- [Disclaimer](https://ageandtimecalculator.com/disclaimer/)
+- [Cookie Policy](https://ageandtimecalculator.com/cookie-policy/)
+- [DMCA Policy](https://ageandtimecalculator.com/dmca/)

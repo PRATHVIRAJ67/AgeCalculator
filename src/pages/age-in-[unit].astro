@@ -211,6 +211,7 @@ const displayTitle = currentData.title;
 // Page-specific extras so each unit page has its own search intent and content.
 interface UnitExtras {
   seoTitle: string;
+  metaDescription: string;
   question: string;
   intro: string;
   extraFaqs: { q: string; a: string }[];
@@ -218,7 +219,8 @@ interface UnitExtras {
 
 const unitExtras: Record<string, UnitExtras> = {
   days: {
-    seoTitle: 'Age in Days Calculator | How Many Days Old Am I?',
+    seoTitle: 'How Many Days Old Am I? | Age in Days Calculator',
+    metaDescription: 'How many days old are you? Enter your birth date for your exact age in days, with every leap year counted. Find your 10,000th day and see days lived at each age.',
     question: 'How many days old am I?',
     intro: 'Counting your age in days is the most precise everyday way to measure a lifetime. It is also how people find their 10,000th day, a popular alternative birthday in their late twenties.',
     extraFaqs: [
@@ -227,7 +229,8 @@ const unitExtras: Record<string, UnitExtras> = {
     ],
   },
   weeks: {
-    seoTitle: 'Age in Weeks Calculator | How Many Weeks Old Am I?',
+    seoTitle: 'How Many Weeks Old Am I? | Age in Weeks Calculator',
+    metaDescription: 'How many weeks old are you? Get your exact age in weeks and days from your birth date. An average lifetime is about 3,800 weeks. See how many you have lived.',
     question: 'How many weeks old am I?',
     intro: 'Weeks are the unit behind "life in weeks" posters and the book Four Thousand Weeks. They are also how parents track a baby\'s first months and how pregnancies are dated.',
     extraFaqs: [
@@ -236,7 +239,8 @@ const unitExtras: Record<string, UnitExtras> = {
     ],
   },
   months: {
-    seoTitle: 'Age in Months Calculator | How Many Months Old Am I?',
+    seoTitle: 'How Old Am I in Months? | Age in Months Calculator',
+    metaDescription: 'How old are you in months? Enter your date of birth for your exact age in months and days. Ideal for babies, toddlers, medical forms and milestones.',
     question: 'How many months old am I?',
     intro: 'Age in months is the standard way to describe babies and toddlers, and it is used for vaccination schedules, growth charts and developmental check-ups.',
     extraFaqs: [
@@ -245,7 +249,8 @@ const unitExtras: Record<string, UnitExtras> = {
     ],
   },
   hours: {
-    seoTitle: 'Age in Hours Calculator | How Many Hours Have I Been Alive?',
+    seoTitle: 'How Many Hours Have I Been Alive? | Age in Hours Calculator',
+    metaDescription: 'How many hours have you been alive? Get the exact number from your birth date. A year is 8,760 hours and an average lifetime is about 640,000 hours.',
     question: 'How many hours have I been alive?',
     intro: 'Measuring age in hours shows how quickly time adds up. Every year adds 8,760 hours, and about a third of them are spent asleep.',
     extraFaqs: [
@@ -254,7 +259,8 @@ const unitExtras: Record<string, UnitExtras> = {
     ],
   },
   minutes: {
-    seoTitle: 'Age in Minutes Calculator | How Many Minutes Have I Been Alive?',
+    seoTitle: 'How Many Minutes Have I Been Alive? | Age in Minutes',
+    metaDescription: 'How many minutes have you been alive? Enter your birth date for the exact number. A year is 525,600 minutes and an average lifetime is about 38 million minutes.',
     question: 'How many minutes have I been alive?',
     intro: 'A single year contains 525,600 minutes, so most adults have lived more than 10 million minutes. This calculator gives you the exact figure.',
     extraFaqs: [
@@ -263,7 +269,8 @@ const unitExtras: Record<string, UnitExtras> = {
     ],
   },
   seconds: {
-    seoTitle: 'Age in Seconds Calculator | How Many Seconds Old Am I?',
+    seoTitle: 'How Many Seconds Old Am I? | Age in Seconds Calculator',
+    metaDescription: 'How many seconds old are you? Get your exact age in seconds from your birth date and find your 1 billion seconds birthday, at about 31 years and 8 months.',
     question: 'How many seconds old am I?',
     intro: 'Your age in seconds runs into the hundreds of millions. Many people mark their 1 billion seconds birthday, which arrives at about 31 years and 8 months.',
     extraFaqs: [
@@ -296,12 +303,27 @@ const refValue = (years: number) => {
   return Math.round(years * 365.2425 * perDay[unit as string]).toLocaleString('en-US');
 };
 
+// "How many <unit> are in a lifetime?" — a common search for these pages.
+const lifetimes = [
+  { years: 73, label: '73 years (global average life expectancy)' },
+  { years: 80, label: '80 years' },
+  { years: 100, label: '100 years' },
+];
+const lifetimeShort = (years: number) => {
+  const n = unit === 'months' ? years * 12 : years * 365.2425 * perDay[unit as string];
+  if (n >= 1e9) return `about ${(n / 1e9).toFixed(2)} billion`;
+  if (n >= 1e6) return `about ${(n / 1e6).toFixed(1)} million`;
+  return `about ${Math.round(n).toLocaleString('en-US')}`;
+};
+const lifetimeAnswer = `An average lifetime of 73 years is ${lifetimeShort(73)} ${unit}. An 80-year life is ${lifetimeShort(80)} ${unit}, and reaching 100 means living ${lifetimeShort(100)} ${unit}.`;
+allFaqs.push({ q: `How many ${unit} are in a lifetime?`, a: lifetimeAnswer });
+
 const seoSchema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": `${displayTitle} Calculator`,
   "url": `https://ageandtimecalculator.com/age-in-${unit}/`,
-  "description": currentData.metaDescription,
+  "description": extras.metaDescription,
   "applicationCategory": "CalculatorApplication"
 };
 
@@ -332,7 +354,7 @@ const siblingUnits = allUnits.filter((u) => u.slug !== unit);
 
 <Layout
   title={extras.seoTitle}
-  description={currentData.metaDescription}
+  description={extras.metaDescription}
   schema={[seoSchema, faqSchema]}
 >
   <div class="container mx-auto px-4 py-12 md:py-16 max-w-4xl">
@@ -420,6 +442,30 @@ const siblingUnits = allUnits.filter((u) => u.slug !== unit);
         <strong class="text-primary">{exampleValue}</strong> old on 1 January 2025. That is 25 years
         including 7 leap days (2000, 2004, 2008, 2012, 2016, 2020 and 2024).
       </p>
+    </section>
+
+    <!-- Lifetime -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-heading font-bold mb-2">How many {unit} are in a lifetime?</h2>
+      <p class="text-foreground/80 leading-relaxed mb-4">{lifetimeAnswer}</p>
+      <Card padding="sm" class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-black/10 dark:border-white/10 text-foreground/60">
+              <th class="py-2 px-3">Lifetime</th>
+              <th class="py-2 px-3 capitalize">{unit}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/5 dark:divide-white/5">
+            {lifetimes.map((l) => (
+              <tr>
+                <td class="py-1.5 px-3">{l.label}</td>
+                <td class="py-1.5 px-3 font-mono text-primary">{unit === 'months' ? '' : '≈ '}{refValue(l.years)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
     </section>
 
     <!-- Reference table -->
